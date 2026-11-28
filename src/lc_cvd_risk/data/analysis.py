@@ -236,7 +236,6 @@ class Death(Analysis):
 class CT(Analysis):
     """Computed tomography study and the analyses made on it."""
 
-    study_uid: Annotated[str, BeforeValidator(to_identifier)]
     patient_identifier: Annotated[str, BeforeValidator(to_identifier)]
     study_date: Annotated[str, BeforeValidator(to_iso_date)]
     aorta: Aorta | None = None
