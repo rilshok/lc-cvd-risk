@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
+from numbers import Real
 
 from dateutil.parser import parse
 
@@ -80,10 +81,11 @@ _PRESENCE_ALIASES: dict[str, Presence] = {
 
 def to_presence(value: object) -> Presence:
     """Normalize a `0`/`1` code or a yes/no string to `yes` or `no`."""
-    if isinstance(value, int):
-        value = str(value)
+    if isinstance(value, Real):
+        number = float(value)
+        value = str(int(number)) if number.is_integer() else str(number)
     if not isinstance(value, str):
-        msg = f"presence must be a string or integer, got {type(value).__name__}"
+        msg = f"presence must be a string or number, got {type(value).__name__}"
         # Pydantic reports only `ValueError` as a validation error.
         raise ValueError(msg)  # ruff: ignore[type-check-without-type-error]
     presence = value.strip().lower()
