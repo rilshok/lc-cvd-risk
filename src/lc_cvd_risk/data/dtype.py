@@ -240,19 +240,23 @@ class TumorMorphology(StrEnum):
     M8013_3 = "8013/3"
     M8022_3 = "8022/3"
     M8041_3 = "8041/3"
+    M8045_3 = "8045/3"
     M8070_3 = "8070/3"
     M8071_3 = "8071/3"
     M8072_3 = "8072/3"
     M8083_3 = "8083/3"
     M8140_3 = "8140/3"
+    M8200_3 = "8200/3"
     M8230_3 = "8230/3"
     M8240_3 = "8240/3"
     M8246_3 = "8246/3"
     M8249_3 = "8249/3"
     M8250_3 = "8250/3"
+    M8253_3 = "8253/3"
     M8254_3 = "8254/3"
     M8310_3 = "8310/3"
     M8430_3 = "8430/3"
+    M8480_3 = "8480/3"
     M8560_3 = "8560/3"
     M8570_3 = "8570/3"
 
@@ -271,6 +275,7 @@ _TUMOR_MORPHOLOGY_DESCRIPTIONS: dict[TumorMorphology, str] = {
     TumorMorphology.M8013_3: "Large cell neuroendocrine carcinoma",
     TumorMorphology.M8022_3: "Pleomorphic carcinoma",
     TumorMorphology.M8041_3: "Small cell carcinoma, NOS",
+    TumorMorphology.M8045_3: "Combined small cell carcinoma",
     TumorMorphology.M8070_3: "Squamous cell carcinoma, NOS",
     TumorMorphology.M8071_3: "Squamous cell carcinoma, keratinizing, NOS",
     TumorMorphology.M8072_3: (
@@ -278,16 +283,19 @@ _TUMOR_MORPHOLOGY_DESCRIPTIONS: dict[TumorMorphology, str] = {
     ),
     TumorMorphology.M8083_3: "Basaloid squamous cell carcinoma",
     TumorMorphology.M8140_3: "Adenocarcinoma, NOS",
+    TumorMorphology.M8200_3: "Adenoid cystic carcinoma",
     TumorMorphology.M8230_3: "Solid carcinoma, NOS",
     TumorMorphology.M8240_3: "Carcinoid tumor, NOS",
     TumorMorphology.M8246_3: "Neuroendocrine carcinoma, NOS",
     TumorMorphology.M8249_3: "Atypical carcinoid tumor",
     TumorMorphology.M8250_3: "Bronchiolo-alveolar adenocarcinoma, NOS",
+    TumorMorphology.M8253_3: "Bronchiolo-alveolar carcinoma, mucinous",
     TumorMorphology.M8254_3: (
         "Bronchiolo-alveolar carcinoma, mixed mucinous and non-mucinous"
     ),
     TumorMorphology.M8310_3: "Clear cell adenocarcinoma, NOS",
     TumorMorphology.M8430_3: "Mucoepidermoid carcinoma",
+    TumorMorphology.M8480_3: "Mucinous adenocarcinoma",
     TumorMorphology.M8560_3: "Adenosquamous carcinoma",
     TumorMorphology.M8570_3: "Adenocarcinoma with squamous metaplasia",
 }
