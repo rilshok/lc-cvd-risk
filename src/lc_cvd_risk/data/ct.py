@@ -13,10 +13,15 @@ if TYPE_CHECKING:
     from lc_cvd_risk.data.dtype import Presence
 
 
-class CTResult(BaseModel):
-    """Results of a computed tomography study."""
+class CTObservation(BaseModel):
+    """Observation made on a computed tomography study."""
 
     study_uid: Annotated[str, BeforeValidator(to_identifier)]
+
+
+class CTMetadata(CTObservation):
+    """Metadata describing a computed tomography study."""
+
     patient_identifier: Annotated[str, BeforeValidator(to_identifier)]
     study_date: Annotated[str, BeforeValidator(to_iso_date)]
 
@@ -43,7 +48,7 @@ class AorticExpansion(StrEnum):
         return cls.NONE
 
 
-class CTAortaResult(CTResult):
+class CTAortaResult(CTObservation):
     """Aorta findings of a computed tomography study."""
 
     ascending_diameter_mm: float
