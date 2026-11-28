@@ -105,7 +105,7 @@ class EpicardialFatCT(CT):
     @property
     def volume_ge_125_ml(self) -> Presence:
         """Whether the epicardial fat volume is at least 125 ml."""
-        is_large = self.volume_ml >= 125  # ruff: ignore[magic-value-comparison]
+        is_large = self.volume_ml >= 125
         return Presence.YES if is_large else Presence.NO
 
 
@@ -117,5 +117,5 @@ class ParacardialFatCT(CT):
     @property
     def volume_ge_200_ml(self) -> Presence:
         """Whether the paracardial fat volume is at least 200 ml."""
-        is_large = self.volume_ml >= 200  # ruff: ignore[magic-value-comparison]
+        is_large = self.volume_ml >= 200
         return Presence.YES if is_large else Presence.NO
