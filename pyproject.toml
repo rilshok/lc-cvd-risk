@@ -43,6 +43,9 @@ ignore = [
     "missing-trailing-comma", # conflicts with the formatter
     "single-line-implicit-string-concatenation", # conflicts with the formatter
     "missing-copyright-notice", # no copyright headers required
+    "line-contains-todo", # TODO comments are allowed
+    "missing-todo-author", # TODO comments need no author
+    "missing-todo-link", # TODO comments need no issue link
 ]
 
 [tool.ruff.lint.pydocstyle]
