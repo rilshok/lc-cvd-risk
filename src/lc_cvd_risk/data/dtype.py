@@ -34,9 +34,10 @@ class Presence(StrEnum):
 
 
 class AorticExpansion(StrEnum):
-    """Expansion grade of an aortic segment."""
+    """Expansion grade of an aortic segment, `unknown` if it is not measured."""
 
-    NONE = "none"
+    UNKNOWN = "unknown"
+    NORMAL = "normal"
     DILATION = "dilation"
     ANEURYSM = "aneurysm"
 
@@ -52,7 +53,7 @@ class AorticExpansion(StrEnum):
             return cls.ANEURYSM
         if diameter_mm >= dilation_mm:
             return cls.DILATION
-        return cls.NONE
+        return cls.NORMAL
 
 
 class CACDRS(StrEnum):
