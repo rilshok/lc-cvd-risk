@@ -4,10 +4,16 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import BaseModel, BeforeValidator
 
 from lc_cvd_risk.data._utils import to_identifier, to_iso_date
-from lc_cvd_risk.data.dtype import CACDRS, AorticExpansion, Presence
+from lc_cvd_risk.data.analysis import (
+    Aorta,
+    CoronaryCalcium,
+    EpicardialFat,
+    ParacardialFat,
+    PulmonaryTrunk,
+)
 
 
 class CT(BaseModel):
@@ -23,99 +29,21 @@ class MetadataCT(CT):
     study_date: Annotated[str, BeforeValidator(to_iso_date)]
 
 
-class AortaCT(CT):
-    """Aorta findings of a computed tomography study."""
-
-    ascending_diameter_mm: Annotated[float, Field(ge=10, le=200)]
-    descending_diameter_mm: Annotated[float, Field(ge=10, le=200)]
-    abdominal_diameter_mm: Annotated[float, Field(ge=5, le=300)]
-
-    @property
-    def ascending_expansion(self) -> AorticExpansion:
-        """Ascending aorta: dilation at 40-50 mm, aneurysm above 50 mm."""
-        return AorticExpansion.from_diameter(self.ascending_diameter_mm, 40.0, 50.0)
-
-    @property
-    def descending_expansion(self) -> AorticExpansion:
-        """Descending thoracic aorta: dilation at 31-40 mm, aneurysm above 40 mm."""
-        return AorticExpansion.from_diameter(self.descending_diameter_mm, 31.0, 40.0)
-
-    @property
-    def abdominal_expansion(self) -> AorticExpansion:
-        """Abdominal aorta: dilation at 25-30 mm, aneurysm above 30 mm."""
-        return AorticExpansion.from_diameter(self.abdominal_diameter_mm, 25.0, 30.0)
-
-    @property
-    def severity(self) -> AorticExpansion:
-        """Worst expansion grade over all aortic segments."""
-        order = (
-            AorticExpansion.NONE,
-            AorticExpansion.DILATION,
-            AorticExpansion.ANEURYSM,
-        )
-        return max(
-            self.ascending_expansion,
-            self.descending_expansion,
-            self.abdominal_expansion,
-            key=order.index,
-        )
-
-    @property
-    def aneurysm(self) -> Presence:
-        """Whether any aortic segment has an aneurysm."""
-        return (
-            Presence.YES if self.severity is AorticExpansion.ANEURYSM else Presence.NO
-        )
-
-    @property
-    def aneurysm_with_dilation(self) -> Presence:
-        """Whether any aortic segment has a dilation or an aneurysm."""
-        return (
-            Presence.YES if self.severity is not AorticExpansion.NONE else Presence.NO
-        )
+class AortaCT(CT, Aorta):
+    """Aorta analysis of a computed tomography study."""
 
 
-class PulmonaryTrunkCT(CT):
-    """Pulmonary trunk findings of a computed tomography study."""
-
-    diameter_mm: Annotated[float, Field(ge=5, le=200)]
+class PulmonaryTrunkCT(CT, PulmonaryTrunk):
+    """Pulmonary trunk analysis of a computed tomography study."""
 
 
-class CoronaryCalciumCT(CT):
-    """Coronary calcium findings of a computed tomography study."""
-
-    agatston_score: Annotated[float, Field(ge=0, le=20_000)]
-
-    @property
-    def cac_drs(self) -> CACDRS:
-        """CAC-DRS category derived from the Agatston score."""
-        return CACDRS.from_agatston(self.agatston_score)
-
-    @property
-    def calcium(self) -> Presence:
-        """Whether any coronary calcium is detected."""
-        return Presence.YES if self.cac_drs is not CACDRS.A0 else Presence.NO
+class CoronaryCalciumCT(CT, CoronaryCalcium):
+    """Coronary calcium analysis of a computed tomography study."""
 
 
-class EpicardialFatCT(CT):
-    """Epicardial fat findings of a computed tomography study."""
-
-    volume_ml: Annotated[float, Field(ge=1, le=1_000)]
-
-    @property
-    def volume_ge_125_ml(self) -> Presence:
-        """Whether the epicardial fat volume is at least 125 ml."""
-        is_large = self.volume_ml >= 125
-        return Presence.YES if is_large else Presence.NO
+class EpicardialFatCT(CT, EpicardialFat):
+    """Epicardial fat analysis of a computed tomography study."""
 
 
-class ParacardialFatCT(CT):
-    """Paracardial fat findings of a computed tomography study."""
-
-    volume_ml: Annotated[float, Field(ge=1, le=3_000)]
-
-    @property
-    def volume_ge_200_ml(self) -> Presence:
-        """Whether the paracardial fat volume is at least 200 ml."""
-        is_large = self.volume_ml >= 200
-        return Presence.YES if is_large else Presence.NO
+class ParacardialFatCT(CT, ParacardialFat):
+    """Paracardial fat analysis of a computed tomography study."""

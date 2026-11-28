@@ -1,0 +1,114 @@
+"""Analyses: dated measurements and the findings derived from them."""
+
+from __future__ import annotations
+
+from typing import Annotated
+
+from pydantic import BaseModel, BeforeValidator, Field
+
+from lc_cvd_risk.data._utils import to_iso_date
+from lc_cvd_risk.data.dtype import CACDRS, AorticExpansion, Presence
+
+
+class Analysis(BaseModel):
+    """Base of any analysis: a measurement taken at a moment in time."""
+
+    date: Annotated[str, BeforeValidator(to_iso_date)]
+
+
+class Aorta(Analysis):
+    """Aorta measurements and the findings derived from them."""
+
+    ascending_diameter_mm: Annotated[float, Field(ge=10, le=200)]
+    descending_diameter_mm: Annotated[float, Field(ge=10, le=200)]
+    abdominal_diameter_mm: Annotated[float, Field(ge=5, le=300)]
+
+    @property
+    def ascending_expansion(self) -> AorticExpansion:
+        """Ascending aorta: dilation at 40-50 mm, aneurysm above 50 mm."""
+        return AorticExpansion.from_diameter(self.ascending_diameter_mm, 40.0, 50.0)
+
+    @property
+    def descending_expansion(self) -> AorticExpansion:
+        """Descending thoracic aorta: dilation at 31-40 mm, aneurysm above 40 mm."""
+        return AorticExpansion.from_diameter(self.descending_diameter_mm, 31.0, 40.0)
+
+    @property
+    def abdominal_expansion(self) -> AorticExpansion:
+        """Abdominal aorta: dilation at 25-30 mm, aneurysm above 30 mm."""
+        return AorticExpansion.from_diameter(self.abdominal_diameter_mm, 25.0, 30.0)
+
+    @property
+    def severity(self) -> AorticExpansion:
+        """Worst expansion grade over all aortic segments."""
+        order = (
+            AorticExpansion.NONE,
+            AorticExpansion.DILATION,
+            AorticExpansion.ANEURYSM,
+        )
+        return max(
+            self.ascending_expansion,
+            self.descending_expansion,
+            self.abdominal_expansion,
+            key=order.index,
+        )
+
+    @property
+    def aneurysm(self) -> Presence:
+        """Whether any aortic segment has an aneurysm."""
+        return (
+            Presence.YES if self.severity is AorticExpansion.ANEURYSM else Presence.NO
+        )
+
+    @property
+    def aneurysm_with_dilation(self) -> Presence:
+        """Whether any aortic segment has a dilation or an aneurysm."""
+        return (
+            Presence.YES if self.severity is not AorticExpansion.NONE else Presence.NO
+        )
+
+
+class PulmonaryTrunk(Analysis):
+    """Pulmonary trunk measurements and the findings derived from them."""
+
+    diameter_mm: Annotated[float, Field(ge=5, le=200)]
+
+
+class CoronaryCalcium(Analysis):
+    """Coronary calcium measurements and the findings derived from them."""
+
+    agatston_score: Annotated[float, Field(ge=0, le=20_000)]
+
+    @property
+    def cac_drs(self) -> CACDRS:
+        """CAC-DRS category derived from the Agatston score."""
+        return CACDRS.from_agatston(self.agatston_score)
+
+    @property
+    def calcium(self) -> Presence:
+        """Whether any coronary calcium is detected."""
+        return Presence.YES if self.cac_drs is not CACDRS.A0 else Presence.NO
+
+
+class EpicardialFat(Analysis):
+    """Epicardial fat measurements and the findings derived from them."""
+
+    volume_ml: Annotated[float, Field(ge=1, le=1_000)]
+
+    @property
+    def volume_ge_125_ml(self) -> Presence:
+        """Whether the epicardial fat volume is at least 125 ml."""
+        is_large = self.volume_ml >= 125
+        return Presence.YES if is_large else Presence.NO
+
+
+class ParacardialFat(Analysis):
+    """Paracardial fat measurements and the findings derived from them."""
+
+    volume_ml: Annotated[float, Field(ge=1, le=3_000)]
+
+    @property
+    def volume_ge_200_ml(self) -> Presence:
+        """Whether the paracardial fat volume is at least 200 ml."""
+        is_large = self.volume_ml >= 200
+        return Presence.YES if is_large else Presence.NO
