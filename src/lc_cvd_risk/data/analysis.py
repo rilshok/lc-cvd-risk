@@ -169,3 +169,13 @@ class CT(Analysis):
     coronary_calcium: CoronaryCalcium | None = None
     epicardial_fat: EpicardialFat | None = None
     paracardial_fat: ParacardialFat | None = None
+
+    @property
+    def pulmonary_aortic_index(self) -> PulmonaryAorticIndex | None:
+        """Pulmonary-aortic index, if the pulmonary trunk and aorta are measured."""
+        if self.pulmonary_trunk is None or self.aorta is None:
+            return None
+        return PulmonaryAorticIndex.calculate(
+            self.pulmonary_trunk.diameter_mm,
+            self.aorta.ascending_diameter_mm,
+        )
