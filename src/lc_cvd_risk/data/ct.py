@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, BeforeValidator
+from pydantic import BaseModel, BeforeValidator, Field
 
 from lc_cvd_risk.data._utils import to_identifier, to_iso_date
 from lc_cvd_risk.data.dtype import CACDRS, AorticExpansion, Presence
@@ -26,9 +26,9 @@ class MetadataCT(CT):
 class AortaCT(CT):
     """Aorta findings of a computed tomography study."""
 
-    ascending_diameter_mm: float
-    descending_diameter_mm: float
-    abdominal_diameter_mm: float
+    ascending_diameter_mm: Annotated[float, Field(ge=10, le=200)]
+    descending_diameter_mm: Annotated[float, Field(ge=10, le=200)]
+    abdominal_diameter_mm: Annotated[float, Field(ge=5, le=300)]
 
     @property
     def ascending_expansion(self) -> AorticExpansion:
@@ -78,13 +78,13 @@ class AortaCT(CT):
 class PulmonaryTrunkCT(CT):
     """Pulmonary trunk findings of a computed tomography study."""
 
-    diameter_mm: float
+    diameter_mm: Annotated[float, Field(ge=5, le=200)]
 
 
 class CoronaryCalciumCT(CT):
     """Coronary calcium findings of a computed tomography study."""
 
-    agatston_score: float
+    agatston_score: Annotated[float, Field(ge=0, le=20_000)]
 
     @property
     def cac_drs(self) -> CACDRS:
@@ -100,7 +100,7 @@ class CoronaryCalciumCT(CT):
 class EpicardialFatCT(CT):
     """Epicardial fat findings of a computed tomography study."""
 
-    volume_ml: float
+    volume_ml: Annotated[float, Field(ge=1, le=1_000)]
 
     @property
     def volume_ge_125_ml(self) -> Presence:
