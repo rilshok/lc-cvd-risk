@@ -6,7 +6,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, BeforeValidator, Field
 
-from lc_cvd_risk.data._utils import to_identifier, to_iso_date
+from lc_cvd_risk.data._utils import to_identifier, to_iso_date, to_presence
 from lc_cvd_risk.data.dtype import (
     CACDRS,
     ICD10,
@@ -218,13 +218,13 @@ class TumorStaging(Analysis):
 class PriorSurgery(Analysis):
     """Whether a surgery was performed before the CT study."""
 
-    performed: Presence
+    performed: Annotated[Presence, BeforeValidator(to_presence)]
 
 
 class PD1InhibitorTherapy(Analysis):
     """Whether PD-1 inhibitors were used in the treatment."""
 
-    used: Presence
+    used: Annotated[Presence, BeforeValidator(to_presence)]
 
 
 class Death(Analysis):
