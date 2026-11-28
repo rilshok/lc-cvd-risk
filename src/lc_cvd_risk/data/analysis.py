@@ -7,7 +7,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, BeforeValidator, Field
 
-from lc_cvd_risk.data._utils import to_iso_date
+from lc_cvd_risk.data._utils import to_identifier, to_iso_date
 from lc_cvd_risk.data.dtype import CACDRS, AorticExpansion, Presence
 
 
@@ -156,3 +156,16 @@ class ParacardialFat(Analysis):
         """Whether the paracardial fat volume is at least 200 ml."""
         is_large = self.volume_ml >= 200
         return Presence.YES if is_large else Presence.NO
+
+
+class CT(Analysis):
+    """Computed tomography study and the analyses made on it."""
+
+    study_uid: Annotated[str, BeforeValidator(to_identifier)]
+    patient_identifier: Annotated[str, BeforeValidator(to_identifier)]
+    study_date: Annotated[str, BeforeValidator(to_iso_date)]
+    aorta: Aorta | None = None
+    pulmonary_trunk: PulmonaryTrunk | None = None
+    coronary_calcium: CoronaryCalcium | None = None
+    epicardial_fat: EpicardialFat | None = None
+    paracardial_fat: ParacardialFat | None = None
