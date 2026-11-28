@@ -233,6 +233,10 @@ class PD1InhibitorTherapy(Analysis):
     used: Annotated[Presence, BeforeValidator(to_presence)]
 
 
+class Alive(Analysis):
+    """Person known to be alive at the last contact."""
+
+
 class Death(Analysis):
     """Death and its cause."""
 

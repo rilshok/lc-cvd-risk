@@ -19,13 +19,6 @@ class Residence(StrEnum):
     VILLAGE = "village"
 
 
-class VitalStatus(StrEnum):
-    """Whether a person is alive."""
-
-    ALIVE = "alive"
-    DEAD = "dead"
-
-
 class Presence(StrEnum):
     """Whether a finding is present."""
 
