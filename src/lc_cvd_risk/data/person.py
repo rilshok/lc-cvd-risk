@@ -66,7 +66,7 @@ class Person(BaseModel):
             self.gender,
             self.birth_date,
         )
-        normalized = [part.strip().casefold() for part in parts]
+        normalized = [part.strip().lower() for part in parts]
         message = "\x1f".join(normalized).encode("utf-8")
         digest = blake2b(message, digest_size=_IDENTIFIER_BYTES, key=key).digest()
         return b32encode(digest).decode("ascii").rstrip("=")
