@@ -76,18 +76,6 @@ class Person(BaseModel):
         digest = blake2b(message, digest_size=_IDENTIFIER_BYTES, key=key).digest()
         return b32encode(digest).decode("ascii").rstrip("=")
 
-    def export(self, secret: str) -> dict[str, object]:
-        """Export the person as a plain dictionary with its identifier.
-
-        Args:
-            secret: Secret that keys the identifier hash.
-
-        Returns:
-            Fields with enums as their string values, and the `identifier`
-            derived from `secret`.
-        """
-        return {"identifier": self.identifier(secret), **self.model_dump(mode="json")}
-
     def to_patient(self, secret: str) -> Patient:
         """Derive the pseudonymous patient of the person.
 
