@@ -237,27 +237,3 @@ class Death(Analysis):
     """Death and its cause."""
 
     cause: ICD10
-
-
-class CT(Analysis):
-    """Computed tomography study and the analyses made on it."""
-
-    aorta: Aorta | None = None
-    pulmonary_trunk: PulmonaryTrunk | None = None
-    coronary_calcium: CoronaryCalcium | None = None
-    epicardial_fat: EpicardialFat | None = None
-    paracardial_fat: ParacardialFat | None = None
-
-    @property
-    def pulmonary_aortic_index(self) -> PulmonaryAorticIndex | None:
-        """Pulmonary-aortic index, if both of its diameters are measured."""
-        if self.pulmonary_trunk is None or self.aorta is None:
-            return None
-        ascending_diameter_mm = self.aorta.ascending_diameter_mm
-        if ascending_diameter_mm is None:
-            return None
-        return PulmonaryAorticIndex.calculate(
-            self.pulmonary_trunk.diameter_mm,
-            ascending_diameter_mm,
-            self.days_since_birth,
-        )
