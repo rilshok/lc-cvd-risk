@@ -73,12 +73,15 @@ class ICD10(StrEnum):
     """Disease code of the ICD-10 classification, written without the dot."""
 
     UNKNOWN = "unknown"
+    C3300 = "C3300"
     C340 = "C340"
     C3401 = "C3401"
     C341 = "C341"
     C3411 = "C3411"
     C3412 = "C3412"
     C342 = "C342"
+    C3421 = "C3421"
+    C3422 = "C3422"
     C343 = "C343"
     C3431 = "C3431"
     C3432 = "C3432"
@@ -89,10 +92,12 @@ class ICD10(StrEnum):
     C502 = "C502"
     C504 = "C504"
     C509 = "C509"
+    C5600 = "C5600"
     C621 = "C621"
     C740 = "C740"
     E117 = "E117"
     G373 = "G373"
+    G934 = "G934"
     I212 = "I212"
     I220 = "I220"
     I228 = "I228"
@@ -118,15 +123,19 @@ class ICD10(StrEnum):
     J129 = "J129"
     J181 = "J181"
     J188 = "J188"
+    J440 = "J440"
     J448 = "J448"
     J449 = "J449"
     J860 = "J860"
     J96 = "J96"
+    K255 = "K255"
+    K265 = "K265"
     K550 = "K550"
     K701 = "K701"
     K746 = "K746"
     N10 = "N10"
     R99 = "R99"
+    T71 = "T71"
     U071 = "U071"
     U072 = "U072"
 
@@ -143,12 +152,15 @@ class ICD10(StrEnum):
 
 _ICD10_DESCRIPTIONS: dict[ICD10, str] = {
     ICD10.UNKNOWN: "Unknown disease",
+    ICD10.C3300: "Malignant neoplasm of trachea",
     ICD10.C340: "Malignant neoplasm of main bronchus",
     ICD10.C3401: "Malignant neoplasm of right main bronchus",
     ICD10.C341: "Malignant neoplasm of upper lobe, bronchus or lung",
     ICD10.C3411: "Malignant neoplasm of upper lobe, right bronchus or lung",
     ICD10.C3412: "Malignant neoplasm of upper lobe, left bronchus or lung",
+    ICD10.C3422: "Malignant neoplasm of middle lobe, left bronchus or lung",
     ICD10.C342: "Malignant neoplasm of middle lobe, bronchus or lung",
+    ICD10.C3421: "Malignant neoplasm of middle lobe, right bronchus or lung",
     ICD10.C343: "Malignant neoplasm of lower lobe, bronchus or lung",
     ICD10.C3431: "Malignant neoplasm of lower lobe, right bronchus or lung",
     ICD10.C3432: "Malignant neoplasm of lower lobe, left bronchus or lung",
@@ -159,12 +171,14 @@ _ICD10_DESCRIPTIONS: dict[ICD10, str] = {
     ICD10.C502: "Malignant neoplasm of upper-inner quadrant of breast",
     ICD10.C504: "Malignant neoplasm of upper-outer quadrant of breast",
     ICD10.C509: "Malignant neoplasm of breast, unspecified",
+    ICD10.C5600: "Malignant neoplasm of ovary",
     ICD10.C621: "Malignant neoplasm of descended testis",
     ICD10.C740: "Malignant neoplasm of cortex of adrenal gland",
     ICD10.E117: "Type 2 diabetes mellitus with multiple complications",
     ICD10.G373: (
         "Acute transverse myelitis in demyelinating disease of central nervous system"
     ),
+    ICD10.G934: "Encephalopathy, unspecified",
     ICD10.I212: "Acute transmural myocardial infarction of other sites",
     ICD10.I220: "Subsequent myocardial infarction of anterior wall",
     ICD10.I228: "Subsequent myocardial infarction of other sites",
@@ -193,15 +207,21 @@ _ICD10_DESCRIPTIONS: dict[ICD10, str] = {
     ICD10.J129: "Viral pneumonia, unspecified",
     ICD10.J181: "Lobar pneumonia, unspecified",
     ICD10.J188: "Other pneumonia, organism unspecified",
+    ICD10.J440: (
+        "Chronic obstructive pulmonary disease with acute lower respiratory infection"
+    ),
     ICD10.J448: "Other specified chronic obstructive pulmonary disease",
     ICD10.J449: "Chronic obstructive pulmonary disease, unspecified",
     ICD10.J860: "Pyothorax with fistula",
     ICD10.J96: "Respiratory failure, not elsewhere classified",
+    ICD10.K255: "Gastric ulcer, chronic or unspecified with perforation",
+    ICD10.K265: "Duodenal ulcer, chronic or unspecified with perforation",
     ICD10.K550: "Acute vascular disorders of intestine",
     ICD10.K701: "Alcoholic hepatitis",
     ICD10.K746: "Other and unspecified cirrhosis of liver",
     ICD10.N10: "Acute tubulo-interstitial nephritis",
     ICD10.R99: "Other ill-defined and unspecified causes of mortality",
+    ICD10.T71: "Asphyxiation",
     ICD10.U071: "COVID-19, virus identified",
     ICD10.U072: "COVID-19, virus not identified",
 }
