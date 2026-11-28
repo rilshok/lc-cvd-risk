@@ -12,6 +12,20 @@ class Gender(StrEnum):
     FEMALE = "female"
 
 
+class Residence(StrEnum):
+    """Type of the settlement a person lives in."""
+
+    CITY = "city"
+    VILLAGE = "village"
+
+
+class VitalStatus(StrEnum):
+    """Whether a person is alive."""
+
+    ALIVE = "alive"
+    DEAD = "dead"
+
+
 class Presence(StrEnum):
     """Whether a finding is present."""
 
