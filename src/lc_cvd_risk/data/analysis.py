@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Self
 
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 from lc_cvd_risk.data.dtype import (
     CACDRS,
@@ -22,6 +22,8 @@ from lc_cvd_risk.data.utils import to_presence
 
 class Analysis(BaseModel):
     """Base of any analysis: a measurement and the findings derived from it."""
+
+    model_config = ConfigDict(frozen=True)
 
     days_since_birth: Annotated[int, Field(ge=0, le=45_000)]
 
