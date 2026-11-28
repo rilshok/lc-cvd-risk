@@ -74,6 +74,7 @@ class ICD10(StrEnum):
 
     UNKNOWN = "unknown"
     C3300 = "C3300"
+    C339 = "C339"
     C340 = "C340"
     C3401 = "C3401"
     C341 = "C341"
@@ -153,6 +154,7 @@ class ICD10(StrEnum):
 _ICD10_DESCRIPTIONS: dict[ICD10, str] = {
     ICD10.UNKNOWN: "Unknown disease",
     ICD10.C3300: "Malignant neoplasm of trachea",
+    ICD10.C339: "Malignant neoplasm of trachea",
     ICD10.C340: "Malignant neoplasm of main bronchus",
     ICD10.C3401: "Malignant neoplasm of right main bronchus",
     ICD10.C341: "Malignant neoplasm of upper lobe, bronchus or lung",
