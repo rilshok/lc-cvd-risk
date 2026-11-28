@@ -18,6 +18,8 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "jupyterlab>=4.6.6",
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
     "ruff>=0.17.6",
 ]
 
@@ -45,6 +47,7 @@ convention = "google"
 
 [tool.ruff.lint.flake8-type-checking]
 strict = true
+runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
@@ -66,3 +69,14 @@ max-complexity = 8
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["assert", "magic-value-comparison", "D", "implicit-namespace-package"]
 "**/*.ipynb" = ["D", "implicit-namespace-package", "print", "commented-out-code", "useless-expression"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
