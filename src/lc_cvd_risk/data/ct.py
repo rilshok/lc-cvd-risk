@@ -96,7 +96,12 @@ class CTAortaResult(CTObservation):
         return "yes" if self.severity is not AorticExpansion.NONE else "no"
 
 
-# TODO(@rilshok): pulmonary_trunk: PulmonaryTrunk
+class CTPulmonaryTrunkResult(CTObservation):
+    """Pulmonary trunk findings of a computed tomography study."""
+
+    diameter_mm: float
+
+
 # TODO(@rilshok): coronary_calcium: CoronaryCalcium
 # TODO(@rilshok): epicardial_fat: EpicardialFat
 # TODO(@rilshok): paracardial_fat: ParacardialFat
