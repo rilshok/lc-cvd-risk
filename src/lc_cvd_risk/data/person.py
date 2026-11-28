@@ -88,6 +88,18 @@ class Person(BaseModel):
         """
         return {"identifier": self.identifier(secret), **self.model_dump(mode="json")}
 
+    def to_patient(self, secret: str) -> Patient:
+        """Derive the pseudonymous patient of the person.
+
+        Args:
+            secret: Secret that keys the identifier hash.
+
+        Returns:
+            Patient with the identifier derived from `secret` and the same gender.
+        """
+        identifier = self.identifier(secret)
+        return Patient(identifier=identifier, gender=self.gender)
+
     def __eq__(self, other: object) -> bool:
         """Whether `other` is a person with the same identifier."""
         if not isinstance(other, Person):
