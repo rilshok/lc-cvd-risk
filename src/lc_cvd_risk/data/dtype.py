@@ -2,8 +2,14 @@
 
 from __future__ import annotations
 
+from enum import StrEnum
 from typing import Literal
 
 type Gender = Literal["male", "female"]
 
-type Presence = Literal["yes", "no"]
+
+class Presence(StrEnum):
+    """Whether a finding is present."""
+
+    YES = "yes"
+    NO = "no"

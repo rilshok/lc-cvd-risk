@@ -3,14 +3,12 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
 
 from pydantic import BaseModel, BeforeValidator
 
 from lc_cvd_risk.data._utils import to_identifier, to_iso_date
-
-if TYPE_CHECKING:
-    from lc_cvd_risk.data.dtype import Presence
+from lc_cvd_risk.data.dtype import Presence
 
 
 class CTObservation(BaseModel):
@@ -88,12 +86,16 @@ class CTAortaResult(CTObservation):
     @property
     def aneurysm(self) -> Presence:
         """Whether any aortic segment has an aneurysm."""
-        return "yes" if self.severity is AorticExpansion.ANEURYSM else "no"
+        return (
+            Presence.YES if self.severity is AorticExpansion.ANEURYSM else Presence.NO
+        )
 
     @property
     def aneurysm_with_dilation(self) -> Presence:
         """Whether any aortic segment has a dilation or an aneurysm."""
-        return "yes" if self.severity is not AorticExpansion.NONE else "no"
+        return (
+            Presence.YES if self.severity is not AorticExpansion.NONE else Presence.NO
+        )
 
 
 class CTPulmonaryTrunkResult(CTObservation):
@@ -135,7 +137,7 @@ class CTCoronaryCalciumResult(CTObservation):
     @property
     def calcium(self) -> Presence:
         """Whether any coronary calcium is detected."""
-        return "yes" if self.cac_drs is not CACDRS.A0 else "no"
+        return Presence.YES if self.cac_drs is not CACDRS.A0 else Presence.NO
 
 
 # TODO(@rilshok): epicardial_fat: EpicardialFat

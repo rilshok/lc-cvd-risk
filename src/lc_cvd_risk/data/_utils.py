@@ -7,8 +7,10 @@ from typing import TYPE_CHECKING
 
 from dateutil.parser import parse
 
+from lc_cvd_risk.data.dtype import Presence
+
 if TYPE_CHECKING:
-    from lc_cvd_risk.data.dtype import Gender, Presence
+    from lc_cvd_risk.data.dtype import Gender
 
 
 def to_iso_date(value: object) -> str:
@@ -66,17 +68,17 @@ def to_gender(value: object) -> Gender:
 
 
 _PRESENCE_ALIASES: dict[str, Presence] = {
-    "yes": "yes",
-    "no": "no",
-    "1": "yes",
-    "0": "no",
-    "true": "yes",
-    "false": "no",
-    "t": "yes",
-    "f": "no",
-    "да": "yes",
-    "нет": "no",
-    "есть": "yes",
+    "yes": Presence.YES,
+    "no": Presence.NO,
+    "1": Presence.YES,
+    "0": Presence.NO,
+    "true": Presence.YES,
+    "false": Presence.NO,
+    "t": Presence.YES,
+    "f": Presence.NO,
+    "да": Presence.YES,
+    "нет": Presence.NO,
+    "есть": Presence.YES,
 }
 
 
