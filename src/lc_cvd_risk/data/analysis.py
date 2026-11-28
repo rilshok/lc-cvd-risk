@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Self
 
 from pydantic import BaseModel, BeforeValidator, Field
 
@@ -72,6 +72,39 @@ class PulmonaryTrunk(Analysis):
     """Pulmonary trunk measurements and the findings derived from them."""
 
     diameter_mm: Annotated[float, Field(ge=5, le=200)]
+
+
+class PulmonaryAorticIndex(Analysis):
+    """Pulmonary-aortic index: pulmonary trunk over ascending aorta diameter."""
+
+    value: Annotated[float, Field(ge=0.05, le=10)]
+
+    @property
+    def above_0_9(self) -> Presence:
+        """Whether the pulmonary-aortic index is above 0.9."""
+        is_high = self.value > 0.9
+        return Presence.YES if is_high else Presence.NO
+
+    @classmethod
+    def calculate(
+        cls,
+        date: str,
+        pulmonary_trunk_diameter_mm: float,
+        ascending_aorta_diameter_mm: float,
+    ) -> Self:
+        """Calculate the index on `date` from the two diameters.
+
+        Args:
+            date: Date of the measurements.
+            pulmonary_trunk_diameter_mm: Pulmonary trunk diameter in millimeters.
+            ascending_aorta_diameter_mm: Ascending aorta diameter in millimeters.
+
+        Returns:
+            The index of `pulmonary_trunk_diameter_mm` over
+            `ascending_aorta_diameter_mm`.
+        """
+        value = pulmonary_trunk_diameter_mm / ascending_aorta_diameter_mm
+        return cls(date=date, value=value)
 
 
 class CoronaryCalcium(Analysis):
