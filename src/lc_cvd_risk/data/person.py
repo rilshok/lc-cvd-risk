@@ -11,8 +11,8 @@ from mimesis import Person as _MimesisPerson
 from mimesis.enums import Gender as _MimesisGender
 from pydantic import BaseModel, BeforeValidator, ConfigDict
 
-from lc_cvd_risk.data._utils import to_gender, to_identifier, to_iso_date
 from lc_cvd_risk.data.dtype import Gender, Residence
+from lc_cvd_risk.data.utils import to_gender, to_identifier, to_iso_date
 
 _IDENTIFIER_BYTES = 10
 # Hashes live only within a process, so a per-process secret keeps them stable.

@@ -6,7 +6,6 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, BeforeValidator, Field
 
-from lc_cvd_risk.data._utils import to_presence
 from lc_cvd_risk.data.dtype import (
     CACDRS,
     ICD10,
@@ -18,6 +17,7 @@ from lc_cvd_risk.data.dtype import (
     TumorMorphology,
     TumorT,
 )
+from lc_cvd_risk.data.utils import to_presence
 
 
 class Analysis(BaseModel):
