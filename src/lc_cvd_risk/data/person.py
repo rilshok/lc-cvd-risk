@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from hashlib import sha256
-from typing import Literal
+from typing import Annotated, Literal
 
 from mimesis import Person as _MimesisPerson
 from mimesis.enums import Gender as _MimesisGender
-from pydantic import BaseModel
+from pydantic import BaseModel, BeforeValidator
+
+from lc_cvd_risk.data._utils import to_iso_date
 
 
 class Patient(BaseModel):
@@ -15,7 +17,7 @@ class Patient(BaseModel):
 
     identifier: str
     gender: Literal["male", "female"]
-    birth_date: str
+    birth_date: Annotated[str, BeforeValidator(to_iso_date)]
 
     @property
     def full_name(self) -> str:
