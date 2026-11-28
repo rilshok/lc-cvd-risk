@@ -4,16 +4,19 @@ from __future__ import annotations
 
 from base64 import b32encode
 from hashlib import blake2b, sha256
+from secrets import token_hex
 from typing import Annotated
 
 from mimesis import Person as _MimesisPerson
 from mimesis.enums import Gender as _MimesisGender
-from pydantic import BaseModel, BeforeValidator
+from pydantic import BaseModel, BeforeValidator, ConfigDict
 
 from lc_cvd_risk.data._utils import to_gender, to_identifier, to_iso_date
 from lc_cvd_risk.data.dtype import Gender, Residence
 
 _IDENTIFIER_BYTES = 10
+# Hashes live only within a process, so a per-process secret keeps them stable.
+_HASH_SECRET = token_hex(16)
 
 
 class Patient(BaseModel):
@@ -31,7 +34,9 @@ class Patient(BaseModel):
 
 
 class Person(BaseModel):
-    """Personal data of a person."""
+    """Personal data of a person, equal to another if their identifiers match."""
+
+    model_config = ConfigDict(frozen=True)
 
     insurance_number: Annotated[str, BeforeValidator(to_identifier)]
     first_name: str
@@ -70,3 +75,13 @@ class Person(BaseModel):
         message = "\x1f".join(normalized).encode("utf-8")
         digest = blake2b(message, digest_size=_IDENTIFIER_BYTES, key=key).digest()
         return b32encode(digest).decode("ascii").rstrip("=")
+
+    def __eq__(self, other: object) -> bool:
+        """Whether `other` is a person with the same identifier."""
+        if not isinstance(other, Person):
+            return NotImplemented
+        return self.identifier(_HASH_SECRET) == other.identifier(_HASH_SECRET)
+
+    def __hash__(self) -> int:
+        """Hash of the identifier, consistent with `__eq__`."""
+        return hash(self.identifier(_HASH_SECRET))
