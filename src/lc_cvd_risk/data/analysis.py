@@ -7,7 +7,7 @@ from typing import Annotated, Self
 from pydantic import BaseModel, BeforeValidator, Field
 
 from lc_cvd_risk.data._utils import to_identifier, to_iso_date
-from lc_cvd_risk.data.dtype import CACDRS, AorticExpansion, Presence
+from lc_cvd_risk.data.dtype import CACDRS, ICD10, AorticExpansion, Presence
 
 
 class Analysis(BaseModel):
@@ -141,6 +141,19 @@ class ParacardialFat(Analysis):
         """Whether the paracardial fat volume is at least 200 ml."""
         is_large = self.volume_ml >= 200
         return Presence.YES if is_large else Presence.NO
+
+
+class Diagnosis(Analysis):
+    """Diagnosis of a disease."""
+
+    disease: ICD10
+    description: str
+
+
+class Death(Analysis):
+    """Death and its cause."""
+
+    cause: ICD10
 
 
 class CT(Analysis):
