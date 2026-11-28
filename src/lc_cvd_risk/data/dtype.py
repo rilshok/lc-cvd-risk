@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Literal
 
-type Gender = Literal["male", "female"]
+
+class Gender(StrEnum):
+    """Gender of a patient."""
+
+    MALE = "male"
+    FEMALE = "female"
 
 
 class Presence(StrEnum):

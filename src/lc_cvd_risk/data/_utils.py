@@ -3,14 +3,10 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import TYPE_CHECKING
 
 from dateutil.parser import parse
 
-from lc_cvd_risk.data.dtype import Presence
-
-if TYPE_CHECKING:
-    from lc_cvd_risk.data.dtype import Gender
+from lc_cvd_risk.data.dtype import Gender, Presence
 
 
 def to_iso_date(value: object) -> str:
@@ -41,16 +37,16 @@ def to_identifier(value: object) -> str:
 
 
 _GENDER_ALIASES: dict[str, Gender] = {
-    "male": "male",
-    "female": "female",
-    "m": "male",
-    "f": "female",
-    "м": "male",
-    "ж": "female",
-    "муж": "male",
-    "жен": "female",
-    "мужской": "male",
-    "женский": "female",
+    "male": Gender.MALE,
+    "female": Gender.FEMALE,
+    "m": Gender.MALE,
+    "f": Gender.FEMALE,
+    "м": Gender.MALE,
+    "ж": Gender.FEMALE,
+    "муж": Gender.MALE,
+    "жен": Gender.FEMALE,
+    "мужской": Gender.MALE,
+    "женский": Gender.FEMALE,
 }
 
 
