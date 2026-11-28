@@ -1,2 +1,1 @@
-def hello() -> str:
-    return "Hello from lc-cvd-risk!"
+"""Competing-risk calculator for cardiovascular death in lung cancer."""
