@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
 from typing import Annotated, Self
 
 from pydantic import BaseModel, BeforeValidator, Field
@@ -13,20 +12,6 @@ from lc_cvd_risk.data.dtype import CACDRS, AorticExpansion, Presence
 
 class Analysis(BaseModel):
     """Base of any analysis: a measurement and the findings derived from it."""
-
-
-class TimedAnalysis[AnalysisT: Analysis](BaseModel):
-    """Analysis obtained a number of days from a reference date, negative if before."""
-
-    date: Annotated[str, BeforeValidator(to_iso_date)]
-    days: int
-    analysis: AnalysisT
-
-    @property
-    def analysis_date(self) -> str:
-        """ISO date on which the analysis is obtained."""
-        reference = datetime.fromisoformat(self.date).date()
-        return (reference + timedelta(days=self.days)).isoformat()
 
 
 class Aorta(Analysis):
