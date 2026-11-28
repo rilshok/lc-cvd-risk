@@ -189,6 +189,18 @@ class TumorStaging(Analysis):
         return Presence.YES if self.m is MetastasisM.M1 else Presence.NO
 
 
+class PriorSurgery(Analysis):
+    """Whether a surgery was performed before the CT study."""
+
+    performed: Presence
+
+
+class PD1InhibitorTherapy(Analysis):
+    """Whether PD-1 inhibitors were used in the treatment."""
+
+    used: Presence
+
+
 class Death(Analysis):
     """Death and its cause."""
 
