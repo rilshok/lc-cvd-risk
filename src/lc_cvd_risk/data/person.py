@@ -9,12 +9,8 @@ from mimesis import Person as _MimesisPerson
 from mimesis.enums import Gender as _MimesisGender
 from pydantic import BaseModel, BeforeValidator
 
-from lc_cvd_risk.data._utils import (
-    Gender,
-    to_gender,
-    to_identifier,
-    to_iso_date,
-)
+from lc_cvd_risk.data._utils import to_gender, to_identifier, to_iso_date
+from lc_cvd_risk.data.dtype import Gender
 
 
 class Patient(BaseModel):

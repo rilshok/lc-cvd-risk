@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Literal
+from typing import TYPE_CHECKING
 
 from dateutil.parser import parse
+
+if TYPE_CHECKING:
+    from lc_cvd_risk.data.dtype import Gender, Presence
 
 
 def to_iso_date(value: object) -> str:
@@ -35,8 +38,6 @@ def to_identifier(value: object) -> str:
     raise ValueError(msg)
 
 
-type Gender = Literal["male", "female"]
-
 _GENDER_ALIASES: dict[str, Gender] = {
     "male": "male",
     "female": "female",
@@ -62,3 +63,33 @@ def to_gender(value: object) -> Gender:
         msg = f"unknown gender: {value!r}"
         raise ValueError(msg)
     return _GENDER_ALIASES[gender]
+
+
+_PRESENCE_ALIASES: dict[str, Presence] = {
+    "yes": "yes",
+    "no": "no",
+    "1": "yes",
+    "0": "no",
+    "true": "yes",
+    "false": "no",
+    "t": "yes",
+    "f": "no",
+    "да": "yes",
+    "нет": "no",
+    "есть": "yes",
+}
+
+
+def to_presence(value: object) -> Presence:
+    """Normalize a `0`/`1` code or a yes/no string to `yes` or `no`."""
+    if isinstance(value, int):
+        value = str(value)
+    if not isinstance(value, str):
+        msg = f"presence must be a string or integer, got {type(value).__name__}"
+        # Pydantic reports only `ValueError` as a validation error.
+        raise ValueError(msg)  # ruff: ignore[type-check-without-type-error]
+    presence = value.strip().lower()
+    if presence not in _PRESENCE_ALIASES:
+        msg = f"unknown presence: {value!r}"
+        raise ValueError(msg)
+    return _PRESENCE_ALIASES[presence]
