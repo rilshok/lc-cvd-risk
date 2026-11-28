@@ -25,55 +25,81 @@ class Analysis(BaseModel):
 
 
 class Aorta(Analysis):
-    """Aorta measurements and the findings derived from them."""
+    """Aorta measurements and the findings derived from them.
 
-    ascending_diameter_mm: Annotated[float, Field(ge=10, le=200)]
-    descending_diameter_mm: Annotated[float, Field(ge=10, le=200)]
-    abdominal_diameter_mm: Annotated[float, Field(ge=5, le=300)]
+    A diameter is `None` if its segment is not measured.
+    """
+
+    ascending_diameter_mm: Annotated[float, Field(ge=10, le=200)] | None = None
+    descending_diameter_mm: Annotated[float, Field(ge=10, le=200)] | None = None
+    abdominal_diameter_mm: Annotated[float, Field(ge=5, le=300)] | None = None
 
     @property
-    def ascending_expansion(self) -> AorticExpansion:
+    def ascending_expansion(self) -> AorticExpansion | None:
         """Ascending aorta: dilation at 40-50 mm, aneurysm above 50 mm."""
+        if self.ascending_diameter_mm is None:
+            return None
         return AorticExpansion.from_diameter(self.ascending_diameter_mm, 40.0, 50.0)
 
     @property
-    def descending_expansion(self) -> AorticExpansion:
+    def descending_expansion(self) -> AorticExpansion | None:
         """Descending thoracic aorta: dilation at 31-40 mm, aneurysm above 40 mm."""
+        if self.descending_diameter_mm is None:
+            return None
         return AorticExpansion.from_diameter(self.descending_diameter_mm, 31.0, 40.0)
 
     @property
-    def abdominal_expansion(self) -> AorticExpansion:
+    def abdominal_expansion(self) -> AorticExpansion | None:
         """Abdominal aorta: dilation at 25-30 mm, aneurysm above 30 mm."""
+        if self.abdominal_diameter_mm is None:
+            return None
         return AorticExpansion.from_diameter(self.abdominal_diameter_mm, 25.0, 30.0)
 
     @property
-    def severity(self) -> AorticExpansion:
-        """Worst expansion grade over all aortic segments."""
-        order = (
-            AorticExpansion.NONE,
-            AorticExpansion.DILATION,
-            AorticExpansion.ANEURYSM,
-        )
-        return max(
+    def severity(self) -> AorticExpansion | None:
+        """Worst expansion grade over all aortic segments.
+
+        A found dilation or aneurysm is returned even if a segment is not measured;
+        `None` if no expansion is found and a segment is not measured.
+        """
+        expansions = self._expansions()
+        if AorticExpansion.ANEURYSM in expansions:
+            return AorticExpansion.ANEURYSM
+        if AorticExpansion.DILATION in expansions:
+            return AorticExpansion.DILATION
+        if None in expansions:
+            return None
+        return AorticExpansion.NONE
+
+    @property
+    def aneurysm(self) -> Presence | None:
+        """Whether any aortic segment has an aneurysm, `None` if not assessable."""
+        return self._presence(AorticExpansion.ANEURYSM)
+
+    @property
+    def aneurysm_with_dilation(self) -> Presence | None:
+        """Whether any aortic segment has a dilation or an aneurysm.
+
+        `None` if neither is found and a segment is not measured.
+        """
+        return self._presence(AorticExpansion.DILATION, AorticExpansion.ANEURYSM)
+
+    def _expansions(self) -> tuple[AorticExpansion | None, ...]:
+        """Expansion grades of all segments, `None` for an unmeasured one."""
+        return (
             self.ascending_expansion,
             self.descending_expansion,
             self.abdominal_expansion,
-            key=order.index,
         )
 
-    @property
-    def aneurysm(self) -> Presence:
-        """Whether any aortic segment has an aneurysm."""
-        return (
-            Presence.YES if self.severity is AorticExpansion.ANEURYSM else Presence.NO
-        )
-
-    @property
-    def aneurysm_with_dilation(self) -> Presence:
-        """Whether any aortic segment has a dilation or an aneurysm."""
-        return (
-            Presence.YES if self.severity is not AorticExpansion.NONE else Presence.NO
-        )
+    def _presence(self, *grades: AorticExpansion) -> Presence | None:
+        """Whether any segment has one of `grades`, `None` if not assessable."""
+        expansions = self._expansions()
+        if any(grade in expansions for grade in grades):
+            return Presence.YES
+        if None in expansions:
+            return None
+        return Presence.NO
 
 
 class PulmonaryTrunk(Analysis):
@@ -221,10 +247,13 @@ class CT(Analysis):
 
     @property
     def pulmonary_aortic_index(self) -> PulmonaryAorticIndex | None:
-        """Pulmonary-aortic index, if the pulmonary trunk and aorta are measured."""
+        """Pulmonary-aortic index, if both of its diameters are measured."""
         if self.pulmonary_trunk is None or self.aorta is None:
+            return None
+        ascending_diameter_mm = self.aorta.ascending_diameter_mm
+        if ascending_diameter_mm is None:
             return None
         return PulmonaryAorticIndex.calculate(
             self.pulmonary_trunk.diameter_mm,
-            self.aorta.ascending_diameter_mm,
+            ascending_diameter_mm,
         )
