@@ -109,4 +109,13 @@ class EpicardialFatCT(CT):
         return Presence.YES if is_large else Presence.NO
 
 
-# TODO(@rilshok): paracardial_fat: ParacardialFat
+class ParacardialFatCT(CT):
+    """Paracardial fat findings of a computed tomography study."""
+
+    volume_ml: Annotated[float, Field(ge=1, le=3_000)]
+
+    @property
+    def volume_ge_200_ml(self) -> Presence:
+        """Whether the paracardial fat volume is at least 200 ml."""
+        is_large = self.volume_ml >= 200  # ruff: ignore[magic-value-comparison]
+        return Presence.YES if is_large else Presence.NO
