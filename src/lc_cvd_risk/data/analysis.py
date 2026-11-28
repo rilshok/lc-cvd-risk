@@ -7,7 +7,17 @@ from typing import Annotated, Self
 from pydantic import BaseModel, BeforeValidator, Field
 
 from lc_cvd_risk.data._utils import to_identifier, to_iso_date
-from lc_cvd_risk.data.dtype import CACDRS, ICD10, AorticExpansion, Presence
+from lc_cvd_risk.data.dtype import (
+    CACDRS,
+    ICD10,
+    AorticExpansion,
+    MetastasisM,
+    NodeN,
+    Presence,
+    Stage,
+    TumorMorphology,
+    TumorT,
+)
 
 
 class Analysis(BaseModel):
@@ -148,6 +158,35 @@ class Diagnosis(Analysis):
 
     disease: ICD10
     description: str
+
+
+class TumorHistology(Analysis):
+    """Histological examination of a tumor."""
+
+    morphology: TumorMorphology
+
+
+class TumorStaging(Analysis):
+    """TNM categories and stage of a malignant tumor."""
+
+    t: TumorT
+    n: NodeN
+    m: MetastasisM
+    stage: Stage
+
+    @property
+    def t_number(self) -> int | None:
+        """Number of the primary tumor category, `None` if not assessable."""
+        if self.t is TumorT.TX:
+            return None
+        return int(self.t.removeprefix("T"))
+
+    @property
+    def distant_metastases(self) -> Presence | None:
+        """Whether distant metastases are present, `None` if not assessable."""
+        if self.m is MetastasisM.MX:
+            return None
+        return Presence.YES if self.m is MetastasisM.M1 else Presence.NO
 
 
 class Death(Analysis):
