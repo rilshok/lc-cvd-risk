@@ -1,7 +1,8 @@
-"""Analyses: dated measurements and the findings derived from them."""
+"""Analyses: measurements and the findings derived from them."""
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 from typing import Annotated, Self
 
 from pydantic import BaseModel, BeforeValidator, Field
@@ -11,9 +12,21 @@ from lc_cvd_risk.data.dtype import CACDRS, AorticExpansion, Presence
 
 
 class Analysis(BaseModel):
-    """Base of any analysis: a measurement taken at a moment in time."""
+    """Base of any analysis: a measurement and the findings derived from it."""
+
+
+class TimedAnalysis[AnalysisT: Analysis](BaseModel):
+    """Analysis obtained a number of days from a reference date, negative if before."""
 
     date: Annotated[str, BeforeValidator(to_iso_date)]
+    days: int
+    analysis: AnalysisT
+
+    @property
+    def analysis_date(self) -> str:
+        """ISO date on which the analysis is obtained."""
+        reference = datetime.fromisoformat(self.date).date()
+        return (reference + timedelta(days=self.days)).isoformat()
 
 
 class Aorta(Analysis):
@@ -88,14 +101,12 @@ class PulmonaryAorticIndex(Analysis):
     @classmethod
     def calculate(
         cls,
-        date: str,
         pulmonary_trunk_diameter_mm: float,
         ascending_aorta_diameter_mm: float,
     ) -> Self:
-        """Calculate the index on `date` from the two diameters.
+        """Calculate the index from the two diameters.
 
         Args:
-            date: Date of the measurements.
             pulmonary_trunk_diameter_mm: Pulmonary trunk diameter in millimeters.
             ascending_aorta_diameter_mm: Ascending aorta diameter in millimeters.
 
@@ -104,7 +115,7 @@ class PulmonaryAorticIndex(Analysis):
             `ascending_aorta_diameter_mm`.
         """
         value = pulmonary_trunk_diameter_mm / ascending_aorta_diameter_mm
-        return cls(date=date, value=value)
+        return cls(value=value)
 
 
 class CoronaryCalcium(Analysis):
