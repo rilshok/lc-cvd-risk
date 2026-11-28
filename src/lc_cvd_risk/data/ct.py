@@ -10,20 +10,20 @@ from lc_cvd_risk.data._utils import to_identifier, to_iso_date
 from lc_cvd_risk.data.dtype import CACDRS, AorticExpansion, Presence
 
 
-class CTObservation(BaseModel):
+class CT(BaseModel):
     """Observation made on a computed tomography study."""
 
     study_uid: Annotated[str, BeforeValidator(to_identifier)]
 
 
-class CTMetadata(CTObservation):
+class MetadataCT(CT):
     """Metadata describing a computed tomography study."""
 
     patient_identifier: Annotated[str, BeforeValidator(to_identifier)]
     study_date: Annotated[str, BeforeValidator(to_iso_date)]
 
 
-class CTAortaResult(CTObservation):
+class AortaCT(CT):
     """Aorta findings of a computed tomography study."""
 
     ascending_diameter_mm: float
@@ -75,13 +75,13 @@ class CTAortaResult(CTObservation):
         )
 
 
-class CTPulmonaryTrunkResult(CTObservation):
+class PulmonaryTrunkCT(CT):
     """Pulmonary trunk findings of a computed tomography study."""
 
     diameter_mm: float
 
 
-class CTCoronaryCalciumResult(CTObservation):
+class CoronaryCalciumCT(CT):
     """Coronary calcium findings of a computed tomography study."""
 
     agatston_score: float
@@ -97,7 +97,7 @@ class CTCoronaryCalciumResult(CTObservation):
         return Presence.YES if self.cac_drs is not CACDRS.A0 else Presence.NO
 
 
-class CTEpicardialFatResult(CTObservation):
+class EpicardialFatCT(CT):
     """Epicardial fat findings of a computed tomography study."""
 
     volume_ml: float
