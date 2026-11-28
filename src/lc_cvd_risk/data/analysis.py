@@ -23,6 +23,8 @@ from lc_cvd_risk.data.utils import to_presence
 class Analysis(BaseModel):
     """Base of any analysis: a measurement and the findings derived from it."""
 
+    days_since_birth: Annotated[int, Field(ge=0, le=45_000)]
+
 
 class Aorta(Analysis):
     """Aorta measurements and the findings derived from them.
@@ -124,19 +126,21 @@ class PulmonaryAorticIndex(Analysis):
         cls,
         pulmonary_trunk_diameter_mm: float,
         ascending_aorta_diameter_mm: float,
+        days_since_birth: int,
     ) -> Self:
         """Calculate the index from the two diameters.
 
         Args:
             pulmonary_trunk_diameter_mm: Pulmonary trunk diameter in millimeters.
             ascending_aorta_diameter_mm: Ascending aorta diameter in millimeters.
+            days_since_birth: Days from the birth of the person to the measurement.
 
         Returns:
             The index of `pulmonary_trunk_diameter_mm` over
             `ascending_aorta_diameter_mm`.
         """
         value = pulmonary_trunk_diameter_mm / ascending_aorta_diameter_mm
-        return cls(value=value)
+        return cls(value=value, days_since_birth=days_since_birth)
 
 
 class CoronaryCalcium(Analysis):
@@ -253,4 +257,5 @@ class CT(Analysis):
         return PulmonaryAorticIndex.calculate(
             self.pulmonary_trunk.diameter_mm,
             ascending_diameter_mm,
+            self.days_since_birth,
         )
