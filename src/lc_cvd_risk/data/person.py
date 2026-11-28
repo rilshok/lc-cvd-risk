@@ -7,7 +7,7 @@ from typing import Annotated
 
 from mimesis import Person as _MimesisPerson
 from mimesis.enums import Gender as _MimesisGender
-from pydantic import AfterValidator, BaseModel, BeforeValidator
+from pydantic import BaseModel, BeforeValidator
 
 from lc_cvd_risk.data._utils import (
     Gender,
@@ -20,7 +20,7 @@ from lc_cvd_risk.data._utils import (
 class Patient(BaseModel):
     """Patient record."""
 
-    identifier: Annotated[str, AfterValidator(to_identifier)]
+    identifier: Annotated[str, BeforeValidator(to_identifier)]
     gender: Annotated[Gender, BeforeValidator(to_gender)]
     birth_date: Annotated[str, BeforeValidator(to_iso_date)]
 

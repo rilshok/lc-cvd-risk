@@ -22,8 +22,12 @@ def to_iso_date(value: object) -> str:
             raise ValueError(message)
 
 
-def to_identifier(value: str) -> str:
+def to_identifier(value: object) -> str:
     """Strip surrounding whitespace from the identifier `value`."""
+    if not isinstance(value, str):
+        msg = f"identifier must be a string, got {type(value).__name__}"
+        # Pydantic reports only `ValueError` as a validation error.
+        raise ValueError(msg)  # ruff: ignore[type-check-without-type-error]
     identifier = value.strip()
     if identifier:
         return identifier
