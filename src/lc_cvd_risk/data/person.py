@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from hashlib import sha256
+from base64 import b32encode
+from hashlib import blake2b, sha256
 from typing import Annotated
 
 from mimesis import Person as _MimesisPerson
@@ -11,6 +12,8 @@ from pydantic import BaseModel, BeforeValidator
 
 from lc_cvd_risk.data._utils import to_gender, to_identifier, to_iso_date
 from lc_cvd_risk.data.dtype import Gender, Residence
+
+_IDENTIFIER_BYTES = 10
 
 
 class Patient(BaseModel):
@@ -39,3 +42,31 @@ class Person(BaseModel):
     district: str
     locality: str
     residence: Residence
+
+    def identifier(self, secret: str) -> str:
+        """Derive a pseudonymous identifier of the person.
+
+        Args:
+            secret: Secret that keys the hash, the same for all persons of a dataset.
+
+        Returns:
+            Base32 of the 80-bit hash of the full name, gender and birth date.
+
+        Raises:
+            ValueError: If `secret` is empty.
+        """
+        if not secret:
+            msg = "secret must not be empty"
+            raise ValueError(msg)
+        key = blake2b(secret.encode("utf-8"), digest_size=32).digest()
+        parts = (
+            self.last_name,
+            self.first_name,
+            self.middle_name,
+            self.gender,
+            self.birth_date,
+        )
+        normalized = [part.strip().casefold() for part in parts]
+        message = "\x1f".join(normalized).encode("utf-8")
+        digest = blake2b(message, digest_size=_IDENTIFIER_BYTES, key=key).digest()
+        return b32encode(digest).decode("ascii").rstrip("=")
