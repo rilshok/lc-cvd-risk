@@ -7,15 +7,15 @@ from typing import Annotated, Literal
 
 from mimesis import Person as _MimesisPerson
 from mimesis.enums import Gender as _MimesisGender
-from pydantic import BaseModel, BeforeValidator
+from pydantic import AfterValidator, BaseModel, BeforeValidator
 
-from lc_cvd_risk.data._utils import to_iso_date
+from lc_cvd_risk.data._utils import to_identifier, to_iso_date
 
 
 class Patient(BaseModel):
     """Patient record."""
 
-    identifier: str
+    identifier: Annotated[str, AfterValidator(to_identifier)]
     gender: Literal["male", "female"]
     birth_date: Annotated[str, BeforeValidator(to_iso_date)]
 

@@ -8,17 +8,7 @@ from dateutil.parser import parse
 
 
 def to_iso_date(value: object) -> str:
-    """Convert `value` to an ISO `YYYY-MM-DD` date string.
-
-    Args:
-        value: A `date`, a `datetime` or a date string.
-
-    Returns:
-        The date in ISO format.
-
-    Raises:
-        ValueError: If `value` is not a date or a parsable date string.
-    """
+    """Convert `value` to an ISO `YYYY-MM-DD` date string."""
     match value:
         case datetime():
             return value.date().isoformat()
@@ -29,3 +19,12 @@ def to_iso_date(value: object) -> str:
         case _:
             message = f"unsupported date: {value!r}"
             raise ValueError(message)
+
+
+def to_identifier(value: str) -> str:
+    """Strip surrounding whitespace from the identifier `value`."""
+    identifier = value.strip()
+    if identifier:
+        return identifier
+    msg = "identifier must not be blank"
+    raise ValueError(msg)
