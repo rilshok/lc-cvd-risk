@@ -6,7 +6,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, BeforeValidator, Field
 
-from lc_cvd_risk.data._utils import to_identifier, to_iso_date, to_presence
+from lc_cvd_risk.data._utils import to_presence
 from lc_cvd_risk.data.dtype import (
     CACDRS,
     ICD10,
@@ -236,8 +236,6 @@ class Death(Analysis):
 class CT(Analysis):
     """Computed tomography study and the analyses made on it."""
 
-    patient_identifier: Annotated[str, BeforeValidator(to_identifier)]
-    study_date: Annotated[str, BeforeValidator(to_iso_date)]
     aorta: Aorta | None = None
     pulmonary_trunk: PulmonaryTrunk | None = None
     coronary_calcium: CoronaryCalcium | None = None
