@@ -197,3 +197,115 @@ _ICD10_DESCRIPTIONS: dict[ICD10, str] = {
     ICD10.U071: "COVID-19, virus identified",
     ICD10.U072: "COVID-19, virus not identified",
 }
+
+
+class TumorMorphology(StrEnum):
+    """Tumor morphology code of the ICD-O-3 classification."""
+
+    UNKNOWN = "unknown"
+    M8000_3 = "8000/3"
+    M8001_3 = "8001/3"
+    M8010_3 = "8010/3"
+    M8012_3 = "8012/3"
+    M8013_3 = "8013/3"
+    M8022_3 = "8022/3"
+    M8041_3 = "8041/3"
+    M8070_3 = "8070/3"
+    M8071_3 = "8071/3"
+    M8072_3 = "8072/3"
+    M8083_3 = "8083/3"
+    M8140_3 = "8140/3"
+    M8230_3 = "8230/3"
+    M8240_3 = "8240/3"
+    M8246_3 = "8246/3"
+    M8249_3 = "8249/3"
+    M8250_3 = "8250/3"
+    M8254_3 = "8254/3"
+    M8310_3 = "8310/3"
+    M8430_3 = "8430/3"
+    M8560_3 = "8560/3"
+    M8570_3 = "8570/3"
+
+    @property
+    def description(self) -> str:
+        """TumorMorphology name of the code."""
+        return _TUMOR_MORPHOLOGY_DESCRIPTIONS[self]
+
+
+_TUMOR_MORPHOLOGY_DESCRIPTIONS: dict[TumorMorphology, str] = {
+    TumorMorphology.UNKNOWN: "Unknown morphology",
+    TumorMorphology.M8000_3: "Neoplasm, malignant",
+    TumorMorphology.M8001_3: "Tumor cells, malignant",
+    TumorMorphology.M8010_3: "Carcinoma, NOS",
+    TumorMorphology.M8012_3: "Large cell carcinoma, NOS",
+    TumorMorphology.M8013_3: "Large cell neuroendocrine carcinoma",
+    TumorMorphology.M8022_3: "Pleomorphic carcinoma",
+    TumorMorphology.M8041_3: "Small cell carcinoma, NOS",
+    TumorMorphology.M8070_3: "Squamous cell carcinoma, NOS",
+    TumorMorphology.M8071_3: "Squamous cell carcinoma, keratinizing, NOS",
+    TumorMorphology.M8072_3: (
+        "Squamous cell carcinoma, large cell, nonkeratinizing, NOS"
+    ),
+    TumorMorphology.M8083_3: "Basaloid squamous cell carcinoma",
+    TumorMorphology.M8140_3: "Adenocarcinoma, NOS",
+    TumorMorphology.M8230_3: "Solid carcinoma, NOS",
+    TumorMorphology.M8240_3: "Carcinoid tumor, NOS",
+    TumorMorphology.M8246_3: "Neuroendocrine carcinoma, NOS",
+    TumorMorphology.M8249_3: "Atypical carcinoid tumor",
+    TumorMorphology.M8250_3: "Bronchiolo-alveolar adenocarcinoma, NOS",
+    TumorMorphology.M8254_3: (
+        "Bronchiolo-alveolar carcinoma, mixed mucinous and non-mucinous"
+    ),
+    TumorMorphology.M8310_3: "Clear cell adenocarcinoma, NOS",
+    TumorMorphology.M8430_3: "Mucoepidermoid carcinoma",
+    TumorMorphology.M8560_3: "Adenosquamous carcinoma",
+    TumorMorphology.M8570_3: "Adenocarcinoma with squamous metaplasia",
+}
+
+
+class TumorT(StrEnum):
+    """TNM category of the primary tumor."""
+
+    T1 = "T1"
+    T2 = "T2"
+    T3 = "T3"
+    T4 = "T4"
+    TX = "TX"
+
+
+class NodeN(StrEnum):
+    """TNM category of the regional lymph nodes."""
+
+    N0 = "N0"
+    N1 = "N1"
+    N2 = "N2"
+    N3 = "N3"
+    NX = "NX"
+
+
+class MetastasisM(StrEnum):
+    """TNM category of the distant metastases."""
+
+    M0 = "M0"
+    M1 = "M1"
+    MX = "MX"
+
+
+class Stage(StrEnum):
+    """Stage of a malignant tumor."""
+
+    UNKNOWN = "unknown"
+    I = "I"  # ruff: ignore[ambiguous-variable-name]
+    IA = "IA"
+    IA2 = "IA2"
+    IB = "IB"
+    II = "II"
+    IIA = "IIA"
+    IIB = "IIB"
+    III = "III"
+    IIIA = "IIIA"
+    IIIB = "IIIB"
+    IIIC = "IIIC"
+    IV = "IV"
+    IVA = "IVA"
+    IVB = "IVB"
