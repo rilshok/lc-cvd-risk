@@ -1,22 +1,25 @@
-"""Person class and related enums."""
+"""Patient model."""
 
 from __future__ import annotations
 
-from datetime import date
-from enum import StrEnum
+from hashlib import sha256
+from typing import Literal
 
+from mimesis import Person as _MimesisPerson
+from mimesis.enums import Gender as _MimesisGender
 from pydantic import BaseModel
 
 
-class PersonSex(StrEnum):
-    """Enum for the sex of a person."""
+class Patient(BaseModel):
+    """Patient record."""
 
-    MALE = "male"
-    FEMALE = "female"
+    identifier: str
+    gender: Literal["male", "female"]
+    birth_date: str
 
-
-class Person(BaseModel):
-    """Class representing a person."""
-
-    sex: PersonSex
-    birth_date: date
+    @property
+    def full_name(self) -> str:
+        """Full name of the patient."""
+        digest = sha256(self.identifier.encode("utf-8")).digest()
+        seed = int.from_bytes(digest[:8], byteorder="big")
+        return _MimesisPerson(seed=seed).full_name(gender=_MimesisGender(self.gender))
