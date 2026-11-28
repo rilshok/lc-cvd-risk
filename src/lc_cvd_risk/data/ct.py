@@ -97,5 +97,16 @@ class CTCoronaryCalciumResult(CTObservation):
         return Presence.YES if self.cac_drs is not CACDRS.A0 else Presence.NO
 
 
-# TODO(@rilshok): epicardial_fat: EpicardialFat
+class CTEpicardialFatResult(CTObservation):
+    """Epicardial fat findings of a computed tomography study."""
+
+    volume_ml: float
+
+    @property
+    def volume_ge_125_ml(self) -> Presence:
+        """Whether the epicardial fat volume is at least 125 ml."""
+        is_large = self.volume_ml >= 125  # ruff: ignore[magic-value-comparison]
+        return Presence.YES if is_large else Presence.NO
+
+
 # TODO(@rilshok): paracardial_fat: ParacardialFat
