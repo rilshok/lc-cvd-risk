@@ -19,6 +19,28 @@ class Presence(StrEnum):
     NO = "no"
 
 
+class AorticExpansion(StrEnum):
+    """Expansion grade of an aortic segment."""
+
+    NONE = "none"
+    DILATION = "dilation"
+    ANEURYSM = "aneurysm"
+
+    @classmethod
+    def from_diameter(
+        cls,
+        diameter_mm: float,
+        dilation_mm: float,
+        aneurysm_mm: float,
+    ) -> AorticExpansion:
+        """Grade a segment: dilation from `dilation_mm`, aneurysm over `aneurysm_mm`."""
+        if diameter_mm > aneurysm_mm:
+            return cls.ANEURYSM
+        if diameter_mm >= dilation_mm:
+            return cls.DILATION
+        return cls.NONE
+
+
 class CACDRS(StrEnum):
     """Coronary artery calcium category of the CAC-DRS scale."""
 

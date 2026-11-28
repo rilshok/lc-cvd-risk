@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from enum import StrEnum
 from typing import Annotated
 
 from pydantic import BaseModel, BeforeValidator
 
 from lc_cvd_risk.data._utils import to_identifier, to_iso_date
-from lc_cvd_risk.data.dtype import CACDRS, Presence
+from lc_cvd_risk.data.dtype import CACDRS, AorticExpansion, Presence
 
 
 class CTObservation(BaseModel):
@@ -22,28 +21,6 @@ class CTMetadata(CTObservation):
 
     patient_identifier: Annotated[str, BeforeValidator(to_identifier)]
     study_date: Annotated[str, BeforeValidator(to_iso_date)]
-
-
-class AorticExpansion(StrEnum):
-    """Expansion grade of an aortic segment."""
-
-    NONE = "none"
-    DILATION = "dilation"
-    ANEURYSM = "aneurysm"
-
-    @classmethod
-    def from_diameter(
-        cls,
-        diameter_mm: float,
-        dilation_mm: float,
-        aneurysm_mm: float,
-    ) -> AorticExpansion:
-        """Grade a segment: dilation from `dilation_mm`, aneurysm over `aneurysm_mm`."""
-        if diameter_mm > aneurysm_mm:
-            return cls.ANEURYSM
-        if diameter_mm >= dilation_mm:
-            return cls.DILATION
-        return cls.NONE
 
 
 class CTAortaResult(CTObservation):
