@@ -64,6 +64,7 @@ class CACDRS(StrEnum):
 class ICD10(StrEnum):
     """Disease code of the ICD-10 classification, written without the dot."""
 
+    UNKNOWN = "unknown"
     C340 = "C340"
     C3401 = "C3401"
     C341 = "C341"
@@ -133,6 +134,7 @@ class ICD10(StrEnum):
 
 
 _ICD10_DESCRIPTIONS: dict[ICD10, str] = {
+    ICD10.UNKNOWN: "Unknown disease",
     ICD10.C340: "Malignant neoplasm of main bronchus",
     ICD10.C3401: "Malignant neoplasm of right main bronchus",
     ICD10.C341: "Malignant neoplasm of upper lobe, bronchus or lung",
