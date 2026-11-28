@@ -241,3 +241,4 @@ class Death(Analysis):
     """Death and its cause."""
 
     cause: ICD10
+    description: str
