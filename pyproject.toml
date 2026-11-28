@@ -20,3 +20,49 @@ dev = [
     "jupyterlab>=4.6.6",
     "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+src = ["src"]
+extend-include = ["*.ipynb"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.ruff.lint]
+select = ["ALL"]
+preview = true
+explicit-preview-rules = false
+ignore = [
+    "missing-trailing-comma", # conflicts with the formatter
+    "single-line-implicit-string-concatenation", # conflicts with the formatter
+    "missing-copyright-notice", # no copyright headers required
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-type-checking]
+strict = true
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.isort]
+known-first-party = ["lc_cvd_risk"]
+force-sort-within-sections = true
+required-imports = ["from __future__ import annotations"]
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 10
+max-returns = 4
+max-statements = 40
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["assert", "magic-value-comparison", "D", "implicit-namespace-package"]
+"**/*.ipynb" = ["D", "implicit-namespace-package", "print", "commented-out-code", "useless-expression"]
