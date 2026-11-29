@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from dataclasses import dataclass
-from itertools import pairwise
+from itertools import accumulate, pairwise
 import math
 from statistics import fmean
 from typing import TYPE_CHECKING, Final
@@ -25,7 +25,8 @@ if TYPE_CHECKING:
 
     from matplotlib.axes import Axes
 
-# Normal diameters by age on non-contrast CT, pooled over sex.
+# Normal diameters by age on non-contrast CT, pooled over sex: least-squares
+# concave fits to the published percentiles, so that growth only slows down.
 # 5th percentile.
 AORTA_NORM_LOWER: Final[list[Aorta]] = [
     Aorta(
@@ -37,25 +38,25 @@ AORTA_NORM_LOWER: Final[list[Aorta]] = [
     Aorta(
         days_since_birth=1826,
         ascending_diameter_mm=13.0,
-        descending_diameter_mm=9.0,
+        descending_diameter_mm=8.85,
         abdominal_diameter_mm=6.0,
     ),
     Aorta(
         days_since_birth=3652,
         ascending_diameter_mm=16.5,
-        descending_diameter_mm=11.0,
+        descending_diameter_mm=11.2,
         abdominal_diameter_mm=8.0,
     ),
     Aorta(
         days_since_birth=5479,
         ascending_diameter_mm=20.0,
-        descending_diameter_mm=13.5,
+        descending_diameter_mm=13.55,
         abdominal_diameter_mm=10.0,
     ),
     Aorta(
         days_since_birth=7305,
         ascending_diameter_mm=22.5,
-        descending_diameter_mm=16.0,
+        descending_diameter_mm=15.9,
         abdominal_diameter_mm=11.5,
     ),
     Aorta(
@@ -67,125 +68,124 @@ AORTA_NORM_LOWER: Final[list[Aorta]] = [
     Aorta(
         days_since_birth=10958,
         ascending_diameter_mm=24.5,
-        descending_diameter_mm=18.0,
+        descending_diameter_mm=17.75,
         abdominal_diameter_mm=13.0,
     ),
     Aorta(
         days_since_birth=12784,
-        ascending_diameter_mm=25.5,
-        descending_diameter_mm=18.5,
+        ascending_diameter_mm=25.37,
+        descending_diameter_mm=18.37,
         abdominal_diameter_mm=13.5,
     ),
     Aorta(
         days_since_birth=14610,
-        ascending_diameter_mm=26.0,
-        descending_diameter_mm=19.0,
-        abdominal_diameter_mm=14.0,
+        ascending_diameter_mm=25.94,
+        descending_diameter_mm=18.99,
+        abdominal_diameter_mm=13.89,
     ),
     Aorta(
         days_since_birth=16436,
-        ascending_diameter_mm=26.5,
-        descending_diameter_mm=19.5,
-        abdominal_diameter_mm=14.0,
+        ascending_diameter_mm=26.51,
+        descending_diameter_mm=19.61,
+        abdominal_diameter_mm=14.14,
     ),
     Aorta(
         days_since_birth=18262,
-        ascending_diameter_mm=27.0,
-        descending_diameter_mm=20.0,
-        abdominal_diameter_mm=14.5,
+        ascending_diameter_mm=27.08,
+        descending_diameter_mm=20.23,
+        abdominal_diameter_mm=14.39,
     ),
     Aorta(
         days_since_birth=20089,
-        ascending_diameter_mm=27.5,
-        descending_diameter_mm=20.5,
-        abdominal_diameter_mm=14.5,
+        ascending_diameter_mm=27.65,
+        descending_diameter_mm=20.85,
+        abdominal_diameter_mm=14.64,
     ),
     Aorta(
         days_since_birth=21915,
-        ascending_diameter_mm=28.0,
-        descending_diameter_mm=21.5,
-        abdominal_diameter_mm=15.0,
+        ascending_diameter_mm=28.22,
+        descending_diameter_mm=21.47,
+        abdominal_diameter_mm=14.89,
     ),
     Aorta(
         days_since_birth=23741,
-        ascending_diameter_mm=29.0,
-        descending_diameter_mm=22.0,
-        abdominal_diameter_mm=15.0,
+        ascending_diameter_mm=28.79,
+        descending_diameter_mm=22.09,
+        abdominal_diameter_mm=15.14,
     ),
     Aorta(
         days_since_birth=25568,
-        ascending_diameter_mm=29.5,
-        descending_diameter_mm=23.0,
-        abdominal_diameter_mm=15.5,
+        ascending_diameter_mm=29.36,
+        descending_diameter_mm=22.71,
+        abdominal_diameter_mm=15.39,
     ),
     Aorta(
         days_since_birth=27394,
-        ascending_diameter_mm=30.0,
-        descending_diameter_mm=23.5,
+        ascending_diameter_mm=29.93,
+        descending_diameter_mm=23.33,
         abdominal_diameter_mm=15.5,
     ),
     Aorta(
         days_since_birth=29220,
-        ascending_diameter_mm=30.5,
-        descending_diameter_mm=24.0,
+        ascending_diameter_mm=30.46,
+        descending_diameter_mm=23.95,
         abdominal_diameter_mm=15.5,
     ),
     Aorta(
         days_since_birth=31046,
-        ascending_diameter_mm=31.0,
-        descending_diameter_mm=24.5,
+        ascending_diameter_mm=30.96,
+        descending_diameter_mm=24.47,
         abdominal_diameter_mm=15.5,
     ),
     Aorta(
         days_since_birth=32872,
-        ascending_diameter_mm=31.0,
-        descending_diameter_mm=24.5,
+        ascending_diameter_mm=30.96,
+        descending_diameter_mm=24.47,
         abdominal_diameter_mm=15.5,
     ),
     Aorta(
         days_since_birth=34699,
-        ascending_diameter_mm=31.0,
-        descending_diameter_mm=24.5,
+        ascending_diameter_mm=30.96,
+        descending_diameter_mm=24.47,
         abdominal_diameter_mm=15.5,
     ),
     Aorta(
         days_since_birth=36525,
-        ascending_diameter_mm=31.0,
-        descending_diameter_mm=24.5,
+        ascending_diameter_mm=30.96,
+        descending_diameter_mm=24.47,
         abdominal_diameter_mm=15.5,
     ),
     Aorta(
         days_since_birth=38351,
-        ascending_diameter_mm=31.0,
-        descending_diameter_mm=24.5,
+        ascending_diameter_mm=30.96,
+        descending_diameter_mm=24.47,
         abdominal_diameter_mm=15.5,
     ),
     Aorta(
         days_since_birth=40178,
-        ascending_diameter_mm=31.0,
-        descending_diameter_mm=24.5,
+        ascending_diameter_mm=30.96,
+        descending_diameter_mm=24.47,
         abdominal_diameter_mm=15.5,
     ),
     Aorta(
         days_since_birth=42004,
-        ascending_diameter_mm=31.0,
-        descending_diameter_mm=24.5,
+        ascending_diameter_mm=30.96,
+        descending_diameter_mm=24.47,
         abdominal_diameter_mm=15.5,
     ),
     Aorta(
         days_since_birth=43830,
-        ascending_diameter_mm=31.0,
-        descending_diameter_mm=24.5,
+        ascending_diameter_mm=30.96,
+        descending_diameter_mm=24.47,
         abdominal_diameter_mm=15.5,
     ),
     Aorta(
         days_since_birth=45000,
-        ascending_diameter_mm=31.0,
-        descending_diameter_mm=24.5,
+        ascending_diameter_mm=30.96,
+        descending_diameter_mm=24.47,
         abdominal_diameter_mm=15.5,
     ),
 ]
-
 # 95th percentile.
 AORTA_NORM_UPPER: Final[list[Aorta]] = [
     Aorta(
@@ -197,152 +197,152 @@ AORTA_NORM_UPPER: Final[list[Aorta]] = [
     Aorta(
         days_since_birth=1826,
         ascending_diameter_mm=19.0,
-        descending_diameter_mm=13.0,
-        abdominal_diameter_mm=9.5,
+        descending_diameter_mm=12.92,
+        abdominal_diameter_mm=9.42,
     ),
     Aorta(
         days_since_birth=3652,
-        ascending_diameter_mm=23.5,
-        descending_diameter_mm=16.0,
-        abdominal_diameter_mm=12.0,
+        ascending_diameter_mm=23.42,
+        descending_diameter_mm=16.17,
+        abdominal_diameter_mm=12.17,
     ),
     Aorta(
         days_since_birth=5479,
-        ascending_diameter_mm=27.0,
-        descending_diameter_mm=19.5,
-        abdominal_diameter_mm=15.0,
+        ascending_diameter_mm=27.17,
+        descending_diameter_mm=19.42,
+        abdominal_diameter_mm=14.92,
     ),
     Aorta(
         days_since_birth=7305,
-        ascending_diameter_mm=31.0,
-        descending_diameter_mm=22.5,
-        abdominal_diameter_mm=17.0,
+        ascending_diameter_mm=30.92,
+        descending_diameter_mm=22.45,
+        abdominal_diameter_mm=16.61,
     ),
     Aorta(
         days_since_birth=9131,
-        ascending_diameter_mm=32.5,
-        descending_diameter_mm=23.5,
-        abdominal_diameter_mm=17.5,
+        ascending_diameter_mm=32.42,
+        descending_diameter_mm=23.4,
+        abdominal_diameter_mm=17.36,
     ),
     Aorta(
         days_since_birth=10958,
-        ascending_diameter_mm=33.5,
-        descending_diameter_mm=24.5,
-        abdominal_diameter_mm=18.0,
+        ascending_diameter_mm=33.67,
+        descending_diameter_mm=24.35,
+        abdominal_diameter_mm=18.11,
     ),
     Aorta(
         days_since_birth=12784,
-        ascending_diameter_mm=35.0,
-        descending_diameter_mm=25.5,
-        abdominal_diameter_mm=18.5,
+        ascending_diameter_mm=34.92,
+        descending_diameter_mm=25.3,
+        abdominal_diameter_mm=18.86,
     ),
     Aorta(
         days_since_birth=14610,
         ascending_diameter_mm=36.0,
-        descending_diameter_mm=26.0,
-        abdominal_diameter_mm=19.5,
+        descending_diameter_mm=26.25,
+        abdominal_diameter_mm=19.61,
     ),
     Aorta(
         days_since_birth=16436,
         ascending_diameter_mm=37.0,
-        descending_diameter_mm=27.0,
-        abdominal_diameter_mm=20.5,
+        descending_diameter_mm=27.2,
+        abdominal_diameter_mm=20.36,
     ),
     Aorta(
         days_since_birth=18262,
         ascending_diameter_mm=38.0,
-        descending_diameter_mm=28.0,
-        abdominal_diameter_mm=21.0,
+        descending_diameter_mm=28.15,
+        abdominal_diameter_mm=21.11,
     ),
     Aorta(
         days_since_birth=20089,
         ascending_diameter_mm=39.0,
-        descending_diameter_mm=29.0,
-        abdominal_diameter_mm=21.5,
+        descending_diameter_mm=29.1,
+        abdominal_diameter_mm=21.86,
     ),
     Aorta(
         days_since_birth=21915,
         ascending_diameter_mm=40.0,
-        descending_diameter_mm=30.0,
-        abdominal_diameter_mm=22.0,
+        descending_diameter_mm=30.05,
+        abdominal_diameter_mm=22.61,
     ),
     Aorta(
         days_since_birth=23741,
         ascending_diameter_mm=41.0,
         descending_diameter_mm=31.0,
-        abdominal_diameter_mm=23.5,
+        abdominal_diameter_mm=23.36,
     ),
     Aorta(
         days_since_birth=25568,
         ascending_diameter_mm=42.0,
-        descending_diameter_mm=32.0,
-        abdominal_diameter_mm=24.5,
+        descending_diameter_mm=31.95,
+        abdominal_diameter_mm=24.11,
     ),
     Aorta(
         days_since_birth=27394,
         ascending_diameter_mm=43.0,
-        descending_diameter_mm=33.0,
-        abdominal_diameter_mm=25.0,
+        descending_diameter_mm=32.9,
+        abdominal_diameter_mm=24.86,
     ),
     Aorta(
         days_since_birth=29220,
         ascending_diameter_mm=43.5,
-        descending_diameter_mm=34.0,
-        abdominal_diameter_mm=25.0,
+        descending_diameter_mm=33.85,
+        abdominal_diameter_mm=25.05,
     ),
     Aorta(
         days_since_birth=31046,
         ascending_diameter_mm=44.0,
-        descending_diameter_mm=34.5,
-        abdominal_diameter_mm=25.0,
+        descending_diameter_mm=34.49,
+        abdominal_diameter_mm=25.05,
     ),
     Aorta(
         days_since_birth=32872,
         ascending_diameter_mm=44.5,
-        descending_diameter_mm=35.0,
-        abdominal_diameter_mm=25.0,
+        descending_diameter_mm=34.99,
+        abdominal_diameter_mm=25.05,
     ),
     Aorta(
         days_since_birth=34699,
         ascending_diameter_mm=44.5,
-        descending_diameter_mm=35.0,
-        abdominal_diameter_mm=25.0,
+        descending_diameter_mm=34.99,
+        abdominal_diameter_mm=25.05,
     ),
     Aorta(
         days_since_birth=36525,
         ascending_diameter_mm=44.5,
-        descending_diameter_mm=35.0,
-        abdominal_diameter_mm=25.0,
+        descending_diameter_mm=34.99,
+        abdominal_diameter_mm=25.05,
     ),
     Aorta(
         days_since_birth=38351,
         ascending_diameter_mm=44.5,
-        descending_diameter_mm=35.0,
-        abdominal_diameter_mm=25.0,
+        descending_diameter_mm=34.99,
+        abdominal_diameter_mm=25.05,
     ),
     Aorta(
         days_since_birth=40178,
         ascending_diameter_mm=44.5,
-        descending_diameter_mm=35.0,
-        abdominal_diameter_mm=25.0,
+        descending_diameter_mm=34.99,
+        abdominal_diameter_mm=25.05,
     ),
     Aorta(
         days_since_birth=42004,
         ascending_diameter_mm=44.5,
-        descending_diameter_mm=35.0,
-        abdominal_diameter_mm=25.0,
+        descending_diameter_mm=34.99,
+        abdominal_diameter_mm=25.05,
     ),
     Aorta(
         days_since_birth=43830,
         ascending_diameter_mm=44.5,
-        descending_diameter_mm=35.0,
-        abdominal_diameter_mm=25.0,
+        descending_diameter_mm=34.99,
+        abdominal_diameter_mm=25.05,
     ),
     Aorta(
         days_since_birth=45000,
         ascending_diameter_mm=44.5,
-        descending_diameter_mm=35.0,
-        abdominal_diameter_mm=25.0,
+        descending_diameter_mm=34.99,
+        abdominal_diameter_mm=25.05,
     ),
 ]
 
@@ -353,8 +353,8 @@ class Segment:
 
     field: str
     sex_gap_mm: float  # Men minus women in adults (Framingham, Rotterdam).
-    # SD due to body size in adults: Framingham slope per m2 of body surface area
-    # times its within-sex SD of 0.18 m2.
+    # SD due to body size: Framingham slope per m2 of body surface area times its
+    # within-sex SD of 0.18 m2.
     body_sd_mm: float
     # Years over which a dilation is acquired: abdominal and descending aneurysms
     # grow 1-3 mm/year (RESCAN), ascending ones 0.1-0.4 mm/year.
@@ -378,40 +378,36 @@ _Z_90: Final = 1.6449  # The corridor spans +-_Z_90 SD of the normal diameter.
 
 
 class _Curve:
-    """Smooth monotone curve through knots: Fritsch-Carlson cubic interpolation."""
+    """Knots joined by lines, then averaged over 5 years, so as to be smooth.
+
+    The average keeps the curve as non-decreasing and concave as the knots are.
+    """
 
     def __init__(self, knots: Sequence[float], values: Sequence[float]) -> None:
         """Create the curve through `values` at increasing `knots`."""
         self.knots, self.values = list(knots), list(values)
-        steps = [end - start for start, end in pairwise(knots)]
-        secants = [
-            (end - start) / step
-            for (start, end), step in zip(pairwise(values), steps, strict=True)
+        self.areas = [
+            0.0,
+            *accumulate(
+                (start + end) / 2 * (right - left)
+                for (left, right), (start, end) in zip(
+                    pairwise(knots), pairwise(values), strict=True
+                )
+            ),
         ]
-        self.slopes = [secants[0]]
-        for (before, after), (left, right) in zip(
-            pairwise(steps), pairwise(secants), strict=True
-        ):
-            weights = (2 * after + before, after + 2 * before)
-            harmonic = (
-                sum(weights) / (weights[0] / left + weights[1] / right)
-                if left * right > 0
-                else 0.0
-            )
-            self.slopes.append(harmonic)
-        self.slopes.append(secants[-1])
 
     def __call__(self, knot: float) -> float:
         """Value of the curve at `knot`."""
-        index = min(max(bisect_right(self.knots, knot), 1), len(self.knots) - 1) - 1
-        step = self.knots[index + 1] - self.knots[index]
-        t = (knot - self.knots[index]) / step
-        return (
-            (1 + 2 * t) * (1 - t) ** 2 * self.values[index]
-            + t * (1 - t) ** 2 * step * self.slopes[index]
-            + t**2 * (3 - 2 * t) * self.values[index + 1]
-            + t**2 * (t - 1) * step * self.slopes[index + 1]
-        )
+        half = 2.5 * _DAYS_PER_YEAR
+        return (self._area(knot + half) - self._area(knot - half)) / (2 * half)
+
+    def _area(self, knot: float) -> float:
+        """Area under the lines, extended past the ends, from the first knot."""
+        index = min(max(bisect_right(self.knots, knot) - 1, 0), len(self.knots) - 2)
+        left, right = self.knots[index : index + 2]
+        start, end = self.values[index : index + 2]
+        value = start + (end - start) * (knot - left) / (right - left)
+        return self.areas[index] + (start + value) / 2 * (knot - left)
 
 
 _BOUNDS: Final = {
@@ -443,6 +439,12 @@ class _Norm:
         return self.mean + position * self.sd
 
 
+def _moments(segment: Segment, day: float) -> tuple[float, float]:
+    """Mean and SD of the normal diameter of `segment` at `day`, pooled over sex."""
+    lower, upper = (bound(day) for bound in _BOUNDS[segment])
+    return (lower + upper) / 2, (upper - lower) / (2 * _Z_90)
+
+
 def _norm(segment: Segment, day: float, gender: Gender | None) -> _Norm:
     """Normal diameter of `segment` at `day`, for `gender` if it is known.
 
@@ -452,23 +454,20 @@ def _norm(segment: Segment, day: float, gender: Gender | None) -> _Norm:
         gender: Gender of the patient, `None` if unknown.
 
     Returns:
-        Norm whose sexes differ from 10 years on, fully from 20, and whose body
-        size explains a fixed share of the spread in children, a fixed SD in
-        adults.
+        Norm pooled over sex, or shifted and narrowed for `gender` by the shares
+        of the mean and SD that sex explains at 60 years, so that it keeps the
+        shape of the pooled corridor at any age.
     """
-    lower, upper = _BOUNDS[segment]
-    mean = (lower(day) + upper(day)) / 2
-    sd = (upper(day) - lower(day)) / (2 * _Z_90)
-    adult = 20 * _DAYS_PER_YEAR
-    growth = min(2 * _Z_90 * sd / (upper(adult) - lower(adult)), 1.0)
-    body = segment.body_sd_mm * growth
-    puberty = min(max(day / _DAYS_PER_YEAR / 10 - 1, 0.0), 1.0)
-    half_gap = segment.sex_gap_mm / 2 * puberty
+    mean, sd = _moments(segment, day)
+    adult_mean, adult_sd = _moments(segment, 60 * _DAYS_PER_YEAR)
+    sex = segment.sex_gap_mm / 2 / adult_sd
+    body = segment.body_sd_mm / adult_sd
     if gender is None:
-        return _Norm(mean, sd, math.hypot(half_gap, body) / sd)
+        return _Norm(mean, sd, math.hypot(sex, body))
+    within = math.sqrt(1 - sex**2)
+    shift = segment.sex_gap_mm / 2 / adult_mean
     sign = 1 if gender is Gender.MALE else -1
-    sd = math.sqrt(sd**2 - half_gap**2)
-    return _Norm(mean + sign * half_gap, sd, body / sd)
+    return _Norm(mean * (1 + sign * shift), sd * within, body / within)
 
 
 def _onset(segment: Segment, days: float) -> float:
