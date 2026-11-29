@@ -1,9 +1,10 @@
 """Plausible aortic diameters over the life span, given observations.
 
-A patient keeps a position within the normal corridor of each segment, so that a
-diameter grows with age and levels off as the norm does. A measured segment
-keeps the mean position of its observations, an unmeasured one follows the
-build of the patient, which all segments share. What the corridor leaves of an
+A diameter deviates from the mean by steps accrued over the years, as the normal
+corridor widens: it keeps its deviation after an observation, and before it
+shrinks back towards the mean, where all children are. A measured segment takes
+the mean position of its observations, an unmeasured one follows the build of
+the patient, which all segments share. What the corridor leaves of an
 observation is a dilation, acquired over the years before it and kept after.
 """
 
@@ -11,13 +12,14 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from dataclasses import dataclass
-from itertools import accumulate, pairwise
+from itertools import accumulate, groupby, pairwise
 import math
+from operator import itemgetter
 from statistics import fmean
 from typing import TYPE_CHECKING, Final
 
 from lc_cvd_risk.data.analysis import Aorta
-from lc_cvd_risk.data.dtype import Gender
+from lc_cvd_risk.data.dtype import AorticExpansion, Gender
 from lc_cvd_risk.simulation.base import Simulation
 
 if TYPE_CHECKING:
@@ -489,14 +491,31 @@ def _onset(segment: Segment, days: float) -> float:
 class _Track:
     """Diameter of a segment relative to its norm over the life span."""
 
-    position: float  # Within the corridor, in SD from the mean.
+    position: float  # Within the corridor at `day`, in SD from the mean.
     dilation: float = 0.0  # Excess over the corridor, mm.
-    day: int = 0  # Day by which the dilation is acquired.
+    day: int = 0  # Day of the position, by which the dilation is acquired.
 
     def __call__(self, segment: Segment, day: int, gender: Gender | None) -> float:
-        """Diameter of `segment` at `day` for `gender`, mm."""
-        normal = _norm(segment, day, gender).diameter(self.position)
-        return normal + self.dilation * _onset(segment, day - self.day)
+        """Diameter of `segment` at `day` for `gender`.
+
+        Args:
+            segment: Aortic segment.
+            day: Day since birth.
+            gender: Gender of the patient, `None` if unknown.
+
+        Returns:
+            Diameter, mm, whose deviation from the mean accrues in independent
+            steps, so that it is expected to stay after `self.day` and to be
+            smaller before it by the ratio of the variances: a correlation of
+            0.9 over 14 years, as in Rotterdam.
+        """
+        norm = _norm(segment, day, gender)
+        known = _norm(segment, self.day, gender)
+        deviation = self.position * known.sd
+        if day < self.day:
+            deviation *= (norm.sd / known.sd) ** 2
+        dilation = self.dilation * _onset(segment, day - self.day)
+        return norm.mean + deviation + dilation
 
 
 def _fit(
@@ -518,9 +537,10 @@ def _fit(
     days, values = zip(*observed, strict=True)
     norms = [_norm(segment, day, gender) for day in days]
     position = min(max(fmean(map(_Norm.position, norms, values)), -_Z_90), _Z_90)
+    normal = _Track(position, day=days[-1])
     excesses = [
-        value - norm.diameter(position)
-        for norm, value in zip(norms, values, strict=True)
+        value - normal(segment, day, gender)
+        for day, value in zip(days, values, strict=True)
     ]
     shapes = [_onset(segment, day - days[-1]) for day in days]
     dilation = math.sumprod(shapes, excesses) / math.sumprod(shapes, shapes)
@@ -561,7 +581,9 @@ class AortaSimulation(Simulation[Aorta]):
         last = max((obs.days_since_birth for obs in self.observations), default=0)
         for segment in SEGMENTS:
             loading = _norm(segment, last, gender).loading
-            self._tracks.setdefault(segment, _Track(loading * build / precision))
+            self._tracks.setdefault(
+                segment, _Track(loading * build / precision, day=last)
+            )
 
     def __call__(self, day: int) -> Aorta:
         """Simulated aortic diameters at `day` since birth."""
@@ -620,6 +642,26 @@ class AortaSimulation(Simulation[Aorta]):
                     edgecolors="black",
                     zorder=3,
                 )
+        # Ages of a dilation or an aneurysm in any segment, split midway between days.
+        hatches = {AorticExpansion.DILATION: "//", AorticExpansion.ANEURYSM: "xx"}
+        edges = [years[0], *(sum(pair) / 2 for pair in pairwise(years)), years[-1]]
+        grades = (aorta.severity for aorta in simulated)
+        labeled = set()
+        for grade, run in groupby(
+            zip(grades, pairwise(edges), strict=True), key=itemgetter(0)
+        ):
+            if grade in hatches:
+                spans = [span for _, span in run]
+                ax.axvspan(
+                    spans[0][0],
+                    spans[-1][1],
+                    facecolor=("gray", 0.25),
+                    hatch=hatches[grade],
+                    hatchcolor=("dimgray", 0.5),
+                    linewidth=0,
+                    label="_" if grade in labeled else grade,
+                )
+                labeled.add(grade)
         ax.set(xlabel="Age, years", ylabel="Diameter, mm")
         ax.grid(visible=True, alpha=0.3)
         ax.legend(title="Shaded: 90 % normal range")
