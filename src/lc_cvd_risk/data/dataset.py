@@ -33,6 +33,14 @@ class Dataset:
             return
         self.data.setdefault(uid, set()).add(entry)
 
+    def __getitem__(self, uid: str) -> set[Analysis]:
+        """Analyses of `uid`, `KeyError` if absent."""
+        history = self.data.get(uid)
+        if history is None:
+            msg = f"no history for {uid!r}"
+            raise KeyError(msg)
+        return history
+
     def pop(self, uid: str) -> set[Analysis]:
         """Remove and return the analyses of `uid`, `KeyError` if absent."""
         history = self.data.pop(uid, None)
