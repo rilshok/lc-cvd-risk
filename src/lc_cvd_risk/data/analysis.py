@@ -33,9 +33,9 @@ class Aorta(Analysis):
     A diameter is `None` if its segment is not measured.
     """
 
-    ascending_diameter_mm: Annotated[float, Field(ge=10, le=200)] | None = None
-    descending_diameter_mm: Annotated[float, Field(ge=10, le=200)] | None = None
-    abdominal_diameter_mm: Annotated[float, Field(ge=5, le=300)] | None = None
+    ascending_diameter_mm: Annotated[float, Field(ge=5, le=200)] | None = None
+    descending_diameter_mm: Annotated[float, Field(ge=3, le=200)] | None = None
+    abdominal_diameter_mm: Annotated[float, Field(ge=3, le=300)] | None = None
 
     @property
     def ascending_expansion(self) -> AorticExpansion:
